@@ -449,11 +449,11 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
           <div id="custom-panel" hidden>
             <div class="upload-row">
               <label for="up-beh">Custom Behaviour .mcpack</label>
-              <input type="file" id="up-beh" accept=".mcpack,.zip">
+              <input type="file" id="up-beh" accept=".mcpack">
             </div>
             <div class="upload-row">
               <label for="up-res">Custom Resource .mcpack</label>
-              <input type="file" id="up-res" accept=".mcpack,.zip">
+              <input type="file" id="up-res" accept=".mcpack">
             </div>
             <button class="btn btn-primary" id="btn-load-custom" style="margin-top:12px;">Load Custom Packs</button>
           </div>
@@ -592,7 +592,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
 "use strict";
 
 /* =========================================================
-   CONFIG — the only values that normally need to change
+   CONFIG - the only values that normally need to change
    ========================================================= */
 const GITHUB_OWNER = "itsthemodder";
 const GITHUB_REPO  = "CB-Costomiser";
@@ -622,7 +622,7 @@ const FEATURE_CONFIG = {
   "guided_shoot.js": { name: "Guided Shoot", desc: "Lightning shot projectiles you steer with a follow camera (sneak), with homing, freeze, detonate and ender pearl teleport-to-shot controls." }
 };
 
-// Core to the mod — never shown as a toggle, never touched on build.
+// Core to the mod - never shown as a toggle, never touched on build.
 const PROTECTED_IMPORTS = [
   "grappleSys.js", "stone_hoe.js", "scroll.js", "heal.js",
   "turn.js", "costompotions.js", "cmds.js", "rightequip.js", "bow_ding.js",
@@ -684,6 +684,99 @@ const SCRIPT_DOCS = [
 ];
 
 /* =========================================================
+   REFERENCES: toggle descriptions come from info.txt
+   Format per line: [name.js]<summary>
+   info.txt next to this page is read live; the copy below is the fallback.
+   ========================================================= */
+const INFO_FALLBACK = `// References
+//the way to write the list is [*name*.js]<the summary>
+
+[grave.js]<Temporary soul chest on death (1h)>
+[cassino.js]<Gambling block with paid random rewards>
+[timeout.js]<Freezes players and tracks positions>
+[PERSONALITY.js]<Random villager names on spawn>
+[cleanup.js]<Converts killed bone golems into spawn eggs>
+[Kit.js]<Floating starter platform on first join>
+[LIVES.js]<Death removes all lives; spectator until revived>
+[STONECUTTER.js]<GUI block shaping/filling using iron/gold>
+[Railplacer.js]<Auto-places rails and spaced torches>
+[carry.js]<Carry blocks/mobs with cooldowns>
+[java_notblock.js]<Observer-detectable red nether brick interaction>
+[treeCap.js]<Instantly fells and collects trees>
+[pokemon.js]<Chance to obtain mob spawn eggs using a golden hoe (level 5+)>
+[fireball.js]<Fire charges launch ghast-style fireballs>
+[seasons.js]<Five-season cycle with weather, effects and announcements>
+[copperoverhall.js]<Copper tool perks, haste, ore veins (16), 3x3 digging>
+[barrelattach.js]<Link barrels to entities and swap equipment>
+[guided_shoot.js]<Steerable lightning projectiles with homing, freezing, detonation and teleportation>`;
+const REFS = {};
+function parseReferences(text){
+  const out = {};
+  for (const line of String(text).split(/\r?\n/)){
+    const m = line.match(/^\s*\[([^\]]+\.js)\]\s*<(.*)>\s*$/i);
+    if (m) out[m[1].trim().toLowerCase()] = m[2].trim();
+  }
+  return out;
+}
+function setReferences(text){
+  const parsed = parseReferences(text);
+  for (const k of Object.keys(REFS)) delete REFS[k];
+  Object.assign(REFS, parsed);
+}
+function refDesc(filename, fallback){
+  return REFS[String(filename).toLowerCase()] || fallback;
+}
+async function loadInfoTxt(){
+  setReferences(INFO_FALLBACK);
+  try {
+    const r = await fetch("info.txt?_=" + Date.now(), { cache: "no-store" });
+    if (r.ok){
+      const t = await r.text();
+      if (Object.keys(parseReferences(t)).length) setReferences(t);
+    }
+  } catch (e){}
+  if (state.importLines.length) renderFeatures();
+}
+
+/* =========================================================
+   Strict .mcpack validation (rejects fake / renamed files)
+   ========================================================= */
+function parseManifestText(t){
+  t = t.replace(/^\uFEFF/, "");
+  try { return JSON.parse(t); } catch (e){}
+  return JSON.parse(t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/,\s*([}\]])/g, "$1"));
+}
+async function validateMcpack(file, kind){
+  const label = kind === "beh" ? "Behaviour" : "Resource";
+  if (!/\.mcpack$/i.test(file.name)) throw new Error(label + " file must be a .mcpack (got \"" + file.name + "\").");
+  if (file.size < 100) throw new Error(file.name + " is empty or too small to be a real .mcpack.");
+  const buf = await file.arrayBuffer();
+  const head = new Uint8Array(buf, 0, 4);
+  if (!(head[0] === 0x50 && head[1] === 0x4b && head[2] === 0x03 && head[3] === 0x04)) throw new Error(file.name + " is not a real .mcpack (it is not a ZIP archive).");
+  let entries;
+  try { entries = readZip(buf); } catch (err){ throw new Error(file.name + " is not a valid .mcpack: " + err.message); }
+  const mEntry = entries.filter(e => /(^|\/)manifest\.json$/i.test(e.name) && e.name.split("/").length <= 2).sort((a, b) => a.name.length - b.name.length)[0];
+  if (!mEntry) throw new Error(file.name + " has no manifest.json, so it is not a real .mcpack.");
+  let man;
+  try { man = parseManifestText(new TextDecoder("utf-8").decode(decompressEntry(mEntry))); } catch (err){ throw new Error(file.name + " has an unreadable manifest.json.");
+  }
+  const uuid = man && man.header && man.header.uuid;
+  if (!man || typeof man !== "object" || !man.format_version || !uuid || !Array.isArray(man.modules) || !man.modules.length) throw new Error(file.name + " has an invalid manifest (missing header or modules).");
+  const types = man.modules.map(m => String(m && m.type).toLowerCase());
+  if (kind === "beh" && !types.some(t => t === "data" || t === "script")) throw new Error(file.name + " is not a Behaviour Pack (its manifest has no data/script module).");
+  if (kind === "res" && !types.includes("resources")) throw new Error(file.name + " is not a Resource Pack (its manifest has no resources module).");
+  if (kind === "beh" && !entries.some(e => e.name.toLowerCase() === "scripts/main.js")) throw new Error(file.name + " has no scripts/main.js.");
+  return true;
+}
+async function checkPickedFile(inputId, kind){
+  const input = $(inputId);
+  const f = input.files[0];
+  if (!f) return;
+  try { await validateMcpack(f, kind); logLine(f.name + " looks like a real .mcpack.", "ok"); }
+  catch (err){ input.value = ""; logLine(err.message, "err"); playSound("error"); }
+}
+
+/* =========================================================
    STATE
    ========================================================= */
 const state = {
@@ -719,7 +812,7 @@ function crc32(buf){
 }
 
 /* =========================================================
-   Minimal raw DEFLATE decoder (RFC 1951) — decompress only.
+   Minimal raw DEFLATE decoder (RFC 1951) - decompress only.
    Written from spec; no external code.
    ========================================================= */
 const LEN_BASE  = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
@@ -851,7 +944,7 @@ function inflateRaw(input){
 /* =========================================================
    ZIP read / write. Unchanged entries are copied through in
    their ORIGINAL compressed form (no inflate/store round trip)
-   so the pack doesn't balloon in size — only scripts/main.js
+   so the pack doesn't balloon in size - only scripts/main.js
    is actually re-encoded (stored, since it's tiny).
    ========================================================= */
 function readZip(buffer){
@@ -883,7 +976,7 @@ function readZip(buffer){
     entries.push({ name, method, crc, compSize, uncompSize, localOffset });
     ptr += 46 + nameLen + extraLen + commentLen;
   }
-  // compData holds the RAW (still-compressed) bytes — cheap slice, no inflate here.
+  // compData holds the RAW (still-compressed) bytes - cheap slice, no inflate here.
   for (const e of entries){
     if (e.name.endsWith("/")) { e.compData = new Uint8Array(0); continue; }
     const lsig = dv.getUint32(e.localOffset, true);
@@ -1136,6 +1229,9 @@ async function loadCustomPacks(){
     return;
   }
   try {
+    logLine("CHECKING FILES...", "busy");
+    await validateMcpack(behFile, "beh");
+    await validateMcpack(resFile, "res");
     logLine("READING CUSTOM PACKS...", "busy");
     state.behBytes = new Uint8Array(await behFile.arrayBuffer());
     state.resBytes = new Uint8Array(await resFile.arrayBuffer());
@@ -1159,7 +1255,7 @@ async function loadCustomPacks(){
 }
 
 /* =========================================================
-   Behaviour Pack processing — extract, find main.js, detect imports
+   Behaviour Pack processing - extract, find main.js, detect imports
    ========================================================= */
 const IMPORT_LINE_RE = /^(\s*)(\/\/\s*)?import\s*\(?\s*["']([^"']+\.js)["']\s*\)?\s*;?\s*$/;
 
@@ -1232,14 +1328,14 @@ function renderFeatures(){
   if (known.length){
     html += '<div class="feature-group"><h3>Features</h3>';
     for (const l of known){
-      html += featureCardHTML(l, FEATURE_CONFIG[l.filename].name, FEATURE_CONFIG[l.filename].desc);
+      html += featureCardHTML(l, FEATURE_CONFIG[l.filename].name, refDesc(l.filename, FEATURE_CONFIG[l.filename].desc));
     }
     html += "</div>";
   }
   if (other.length){
     html += '<div class="feature-group"><h3>Other Imports</h3>';
     for (const l of other){
-      html += featureCardHTML(l, humanizeFilename(l.filename), "Unrecognized import. Enable or disable as needed.");
+      html += featureCardHTML(l, humanizeFilename(l.filename), refDesc(l.filename, "Unrecognized import. Enable or disable as needed."));
     }
     html += "</div>";
   }
@@ -1387,7 +1483,7 @@ function buildBehaviourPack(){
     .filter(e => !e.name.endsWith("/"))
     .map(e => {
       if (e.name.toLowerCase() === "scripts/main.js"){
-        // Only this file actually changes — store it raw (it's tiny either way).
+        // Only this file actually changes - store it raw (it's tiny either way).
         const bytes = encoder.encode(state.currentMainJS);
         return { name: e.name, method: 0, data: bytes, crc: crc32(bytes), uncompSize: bytes.length };
       }
@@ -1522,7 +1618,7 @@ function toggleTheme(){
 }
 
 /* =========================================================
-   Navigation (sidebar / drawer / bottom nav) — scroll to section
+   Navigation (sidebar / drawer / bottom nav) - scroll to section
    ========================================================= */
 const NAV_TARGETS = {
   home: "#sec-home", features: "#sec-features", toggles: "#sec-toggle-list",
@@ -1564,6 +1660,9 @@ function wire(){
   initTheme();
   refreshNetStatus();
   renderScriptDocs();
+  loadInfoTxt();
+  $("#up-beh").addEventListener("change", () => checkPickedFile("#up-beh", "beh"));
+  $("#up-res").addEventListener("change", () => checkPickedFile("#up-res", "res"));
 
   $$("[data-nav]").forEach(b => b.addEventListener("click", () => goNav(b.dataset.nav)));
   $("#btn-open-drawer").addEventListener("click", openDrawer);
