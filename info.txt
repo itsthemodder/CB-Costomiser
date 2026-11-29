@@ -7,7 +7,7 @@
 [PERSONALITY.js]<Random villager names on spawn>
 [cleanup.js]<Converts killed bone golems into spawn eggs>
 [Kit.js]<Floating starter platform on first join>
-[LIVES.js]<Death removes all lives; spectator until revived>
+[LIVES.js]<Death removes all lives; spectator until revived >
 [STONECUTTER.js]<GUI block shaping/filling using iron/gold>
 [Railplacer.js]<Auto-places rails and spaced torches>
 [carry.js]<Carry blocks/mobs with cooldowns>
@@ -15,7 +15,29 @@
 [treeCap.js]<Instantly fells and collects trees>
 [pokemon.js]<Chance to obtain mob spawn eggs using a golden hoe (level 5+)>
 [fireball.js]<Fire charges launch ghast-style fireballs>
-[seasons.js]<Five-season cycle with weather, effects and announcements>
+[seasons.js]<Five-season cycle with weather, effects and announcements >
 [copperoverhall.js]<Copper tool perks, haste, ore veins (16), 3x3 digging>
 [barrelattach.js]<Link barrels to entities and swap equipment>
 [guided_shoot.js]<Steerable lightning projectiles with homing, freezing, detonation and teleportation>
+[main.js]<Entry point that imports every script in load order>
+[compat.js]<Adds runCommandAsync back to entities/dimensions for newer API versions>
+[START.js]<Sets starter gamerules and shows a welcome guide menu explaining custom blocks>
+[Czech.js]<Control menu: toggles for TntExplodes>
+[detonator.js]<Stone button detonates all entities named "bomb" with instant TNT>
+[Teleport.js]<Recovery compass opens a coordinates/name teleport UI costing 4 XP levels>
+[costomblocks.js]<Redstone custom blocks: impulse (push), inverse impulse (pull), block placer, entity teleporter>
+[shell.js]<Nautilus shell offhand + sneak teleports you to your nearest arrow; arrow named "Swap" swaps positions with the hit entity>
+[WorldEdit.js]<Wooden axe wand with two-point selection, particle outline and fill/replace UI>
+[Warps.js]<Homes, public waypoints, spawn, back, TPA and stats with cinematic camera warp and item costs>
+[stone_hoe.js]<Stone hoe with slime pushes/pulls chosen targets (items, players, mobs, TNT) with adjustable strength>
+[scroll.js]<Paper bound to a lodestone becomes a one-use teleport scroll>
+[heal.js]<Eating food grants a regeneration effect scaled per food>
+[grappleSys.js]<Sword named "grapple" fires a leashed hook that pulls you toward it>
+[krackle.js]<Netherite shovel toggles a beam that damages, breaks blocks and powers redstone, costs XP>
+[detach.js]<Brush + crusader shell offhand detaches the camera to control from a third-person view, with saved settings>
+[turn.js]<Rotates block orientation states (direction/axis/facing) with cooldowns and a block blacklist>
+[costompotions.js]<UI to bind up to 10 effects to potions/splash potions/wooden sword using glowstone dust at glowing obsidian>
+[cmds.js]<Command Binder: bind up to 10 commands to the held item via nether reactor block UI>
+[rightequip.js]<Right-click swaps mainhand and offhand for totems, shields, shells, seeds, bundles>
+[bow_ding.js]<Plays a hit sound when your arrow hits an entity>
+[leaves.js]<Sneak-breaking leaves clears the connected leaf cluster; shears keep the leaves>
