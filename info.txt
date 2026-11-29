@@ -1,0 +1,21 @@
+// References
+//the way to write the list is [*name*.js]<the summary>
+
+[grave.js]<Temporary soul chest on death (1 Hour)>
+[cassino.js]<Gambling block with paid random rewards>
+[timeout.js]<Freezes players and tracks positions>
+[PERSONALITY.js]<Random villager names on spawn>
+[cleanup.js]<Converts killed bone golems into spawn eggs>
+[Kit.js]<Floating starter platform on first join>
+[LIVES.js]<Death removes all lives; spectator until revived>
+[STONECUTTER.js]<GUI block shaping/filling using iron/gold>
+[Railplacer.js]<Auto-places rails and spaced torches>
+[carry.js]<Carry blocks/mobs with cooldowns>
+[java_notblock.js]<Observer-detectable red nether brick interaction>
+[treeCap.js]<Instantly fells and collects trees>
+[pokemon.js]<Chance to obtain mob spawn eggs using a golden hoe (level 5+)>
+[fireball.js]<Fire charges launch ghast-style fireballs>
+[seasons.js]<Five-season cycle with weather, effects and announcements>
+[copperoverhall.js]<Copper tool perks, haste, ore veins (16), 3x3 digging>
+[barrelattach.js]<Link barrels to entities and swap equipment>
+[guided_shoot.js]<Steerable lightning projectiles with homing, freezing, detonation and teleportation>
