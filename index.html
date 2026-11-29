@@ -261,46 +261,36 @@ footer{padding:28px 24px 100px;color:var(--muted);font-size:12px;font-family:var
   .hamburger{display:none;}
 }
 .sound-fab{
-  position:fixed;right:16px;bottom:calc(var(--nav-h,0px) + var(--dock-h,0px) + 14px);z-index:55;background:var(--panel2);border:2px solid var(--border);box-shadow:0 3px var(--press);
+  position:fixed;right:16px;bottom:80px;z-index:55;background:var(--panel2);border:2px solid var(--border);box-shadow:0 3px var(--press);
   border-radius:999px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:var(--text2);
 }
 
-/* ---- bottom minimise dock ---- */
-body{padding-bottom:var(--dock-h,0px);}
-.dock{position:fixed;left:0;right:0;bottom:var(--nav-h,0px);z-index:49;background:color-mix(in srgb, var(--panel) 94%, transparent);backdrop-filter:blur(8px);border-top:1px solid var(--border);}
-@media(min-width:801px){.dock{left:250px;padding-bottom:env(safe-area-inset-bottom);}}
-.dock-inner{max-width:1180px;margin:0 auto;padding:0 16px;}
-@media(min-width:801px){.dock-inner{padding:0 32px;}}
-.dock-panel{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .26s ease,opacity .2s ease,visibility 0s;}
-.dock[data-collapsed="true"] .dock-panel{grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .26s ease,opacity .2s ease,visibility 0s .26s;}
-.dock-clip{overflow:hidden;min-height:0;}
-.dock-body{padding:12px 4px 4px;max-width:680px;margin:0 auto;}
-.dock-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
-.dock-head label{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
-.dock-readout{font-family:var(--font-mono);font-size:12px;color:var(--accent-text);}
-.dock-slider{position:relative;--f:0.6;}
-.dock-slider input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;}
-.dock-slider input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;box-shadow:0 0 0 2px var(--border);background:linear-gradient(to right,var(--accent) calc(10px + (100% - 20px) * var(--f)),var(--panel3) calc(10px + (100% - 20px) * var(--f)));}
-.dock-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-6px;border-radius:50%;background:var(--accent);border:2px solid var(--on-accent);box-shadow:0 2px var(--press);}
-.dock-slider input[type=range]::-moz-range-track{height:8px;border-radius:999px;box-shadow:0 0 0 2px var(--border);background:var(--panel3);}
-.dock-slider input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--accent);}
-.dock-slider input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid var(--on-accent);box-shadow:0 2px var(--press);}
-.dock-slider input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px;}
-.dock-ticks{position:relative;height:38px;margin-top:2px;}
-.dock-tick{position:absolute;top:0;left:calc(10px + (100% - 20px) * var(--i) / 5);transform:translateX(-50%);background:none;border:none;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-family:var(--font-mono);font-size:10px;line-height:1.2;cursor:pointer;}
-.dock-tick b{font-size:12px;font-weight:700;}
-.dock-tick.active{color:var(--accent-text);}
-.dock-desc{font-size:12px;color:var(--text2);min-height:18px;margin:2px 0 4px;}
-.dock-row{display:flex;align-items:center;gap:10px;padding:8px 0;}
-.dock-toggle{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:2px solid var(--border);border-radius:10px;padding:7px 14px 7px 10px;color:var(--text);font-family:var(--font-ui);font-size:13px;font-weight:700;box-shadow:0 3px var(--press);transition:background .18s,transform .08s,box-shadow .08s;}
-.dock-toggle:hover{background:var(--panel3);}
-.dock-toggle:active{transform:translateY(2px);box-shadow:0 1px var(--press);}
-.dock-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-.dock-toggle svg{width:20px;height:20px;color:var(--accent-text);}
-.dock-toggle .vbar{transform-origin:center;transition:transform .22s ease;}
-.dock[data-collapsed="false"] .dock-toggle .vbar{transform:scaleY(0);}
-.dock-badge{font-family:var(--font-mono);font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel2);color:var(--text2);white-space:nowrap;}
-@media(max-width:380px){.dock-tick span{font-size:9px;}.dock-badge{display:none;}}
+/* ---- minify page ---- */
+.min-packs{font-family:var(--font-mono);font-size:12px;color:var(--text2);margin:0 0 16px;}
+.min-go{width:100%;justify-content:center;font-size:16px;padding:14px 18px;}
+.min-go svg{width:20px;height:20px;flex:none;}
+.min-box{margin-top:26px;--lv:#3B82F6;}
+.min-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.min-head label{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.min-readout{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--text);}
+.min-readout i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--lv);border:1px solid rgba(255,255,255,.3);}
+.min-slider{position:relative;}
+.min-slider input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:56px;margin:0;background:transparent;cursor:pointer;}
+.min-slider input[type=range]::-webkit-slider-runnable-track{height:56px;border-radius:18px;background:linear-gradient(90deg,#34D399 0%,#2DD4BF 20%,#22D3EE 40%,#38BDF8 60%,#3B82F6 80%,#312E81 100%);}
+.min-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:40px;height:40px;margin-top:8px;border-radius:10px;border:5px solid #fff;background:var(--lv);box-shadow:0 3px 10px rgba(0,0,0,.45);}
+.min-slider input[type=range]::-moz-range-track{height:56px;border-radius:18px;background:linear-gradient(90deg,#34D399 0%,#2DD4BF 20%,#22D3EE 40%,#38BDF8 60%,#3B82F6 80%,#312E81 100%);}
+.min-slider input[type=range]::-moz-range-thumb{box-sizing:border-box;width:40px;height:40px;border-radius:10px;border:5px solid #fff;background:var(--lv);box-shadow:0 3px 10px rgba(0,0,0,.45);}
+.min-slider input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:20px;}
+.min-ticks{position:relative;height:58px;margin-top:8px;}
+.min-tick{position:absolute;top:0;left:calc(20px + (100% - 40px) * var(--i) / 5);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;padding:2px 0;color:var(--muted);font-family:var(--font-mono);font-size:11px;line-height:1.25;text-align:center;cursor:pointer;width:96px;}
+.min-tick i{display:block;width:12px;height:12px;border-radius:4px;background:var(--c);border:1px solid rgba(255,255,255,.3);}
+.min-tick b{font-size:12px;}
+.min-tick.active{color:var(--text);}
+.min-tick.active i{outline:2px solid var(--text);outline-offset:2px;}
+@media(max-width:640px){.min-tick span{display:none;}.min-ticks{height:34px;}.min-tick{width:30px;}}
+.min-desc{font-size:14px;color:var(--text);margin:14px 0 4px;min-height:21px;}
+.min-plan{font-family:var(--font-mono);font-size:12px;color:var(--text2);}
+@media(min-width:801px){.sound-fab{bottom:20px;}}
 /* ---- duck mascot (from duckafy2) ---- */
 .duck{position:relative;height:52px;width:90px;margin:0 0 10px;flex:none;}
 .duck.sm{transform:scale(.6);transform-origin:left top;margin:0 0 -20px;}
@@ -385,6 +375,10 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
       <button class="nav-item" data-nav="commands">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
         Commands
+      </button>
+      <button class="nav-item" data-nav="minify">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        Minify
       </button>
       <button class="nav-item" data-nav="advanced">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 0 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 0 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
@@ -563,13 +557,6 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
             Generate .mcaddon
           </button>
         </div>
-        <div style="margin-top:12px;">
-          <button class="btn btn-primary" id="btn-generate-min" style="width:100%;justify-content:center;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            <span id="btn-generate-min-label">Minify Scripts + JSON and Generate .mcaddon</span>
-          </button>
-          <div class="sub" style="margin:8px 0 0;">Minifies every script and JSON in the Behaviour Pack (biggest files first, main.js left untouched), attaches the Resource Pack, and downloads the .mcaddon. Effort comes from the slider in the bottom bar. Needs an internet connection the first time (loads the minifier).</div>
-        </div>
         <div id="build-status" style="margin-top:14px;"></div>
       </section>
 
@@ -580,6 +567,30 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
         <table class="debug-table" id="debug-table"></table>
       </section>
 
+    </main>
+    <main id="page-minify" class="content" hidden>
+      <section class="card" id="sec-minify">
+        <h2>Minify</h2>
+        <div class="sub">Shrink the Behaviour Pack, attach the Resource Pack and download the .mcaddon. main.js is never touched.</div>
+        <div class="min-packs" id="min-packs"></div>
+        <button class="btn btn-primary min-go" id="btn-generate-min" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span id="btn-generate-min-label">Minify</span>
+        </button>
+        <div class="min-box" id="min-box">
+          <div class="min-head">
+            <label for="min-level">Minify scope</label>
+            <span class="min-readout"><i></i><span id="min-readout"></span></span>
+          </div>
+          <div class="min-slider" id="min-slider">
+            <input type="range" id="min-level" min="1" max="6" step="1" value="6" aria-describedby="min-desc">
+            <div class="min-ticks" id="min-ticks"></div>
+          </div>
+          <div class="min-desc" id="min-desc" aria-live="polite"></div>
+          <div class="min-plan" id="min-plan"></div>
+        </div>
+        <div id="min-status" style="margin-top:18px;"></div>
+      </section>
     </main>
 
     <footer>Crusaders Bedrock Customizer. Runs entirely in your browser. No data leaves your device except GitHub pack downloads.</footer>
@@ -601,6 +612,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
     <button class="nav-item" data-nav="features">Features</button>
     <button class="nav-item" data-nav="toggles">Toggles</button>
     <button class="nav-item" data-nav="commands">Commands</button>
+    <button class="nav-item" data-nav="minify">Minify</button>
     <button class="nav-item" data-nav="advanced">Advanced</button>
   </div>
 </nav>
@@ -623,34 +635,11 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
     Commands
   </button>
+  <button data-nav="minify">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+    Minify
+  </button>
 </nav>
-
-<section class="dock" id="min-dock" data-collapsed="true" aria-label="Minimisation controls">
-  <div class="dock-inner">
-    <div class="dock-panel" id="min-panel">
-      <div class="dock-clip">
-        <div class="dock-body">
-          <div class="dock-head">
-            <label for="min-level">Minimisation effort</label>
-            <span class="dock-readout" id="min-readout"></span>
-          </div>
-          <div class="dock-slider" id="min-slider">
-            <input type="range" id="min-level" min="1" max="6" step="1" value="4" aria-describedby="min-desc">
-            <div class="dock-ticks" id="min-ticks"></div>
-          </div>
-          <div class="dock-desc" id="min-desc" aria-live="polite"></div>
-        </div>
-      </div>
-    </div>
-    <div class="dock-row">
-      <button class="dock-toggle" id="btn-min-toggle" type="button" aria-expanded="false" aria-controls="min-panel" aria-label="Expand minimisation controls" title="Show or hide minimisation controls">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><line class="vbar" x1="12" y1="5" x2="12" y2="19"/></svg>
-        <span>Minimise</span>
-      </button>
-      <span class="dock-badge" id="min-badge"></span>
-    </div>
-  </div>
-</section>
 
 <button class="sound-fab" id="btn-sound" aria-label="Toggle UI sounds" aria-pressed="true">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="sound-icon"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -1377,6 +1366,7 @@ async function processBehaviourPack(){
   renderFeatures();
   renderPreview();
   updateDebug();
+  renderMinPlan();
 }
 
 /* =========================================================
@@ -1629,6 +1619,15 @@ function loadTerser(){
   });
   return terserPromise;
 }
+async function deflateEntry(name, bytes){
+  const stored = { name, method: 0, data: bytes, crc: crc32(bytes), uncompSize: bytes.length };
+  if (typeof CompressionStream === "undefined") return stored;
+  try {
+    const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer();
+    const packed = new Uint8Array(buf);
+    return packed.length < bytes.length ? { name, method: 8, data: packed, crc: stored.crc, uncompSize: bytes.length } : stored;
+  } catch (e){ return stored; }
+}
 function minifyJsonText(t){
   t = t.replace(/^\uFEFF/, "");
   let out = "", i = 0;
@@ -1656,105 +1655,100 @@ function minifyJsonText(t){
   return out;
 }
 const MIN_LEVELS = [
-  { name: "Light", desc: "Strips comments and whitespace only. Names and code structure stay readable." },
-  { name: "Basic", desc: "Removes dead code and simplifies expressions. Names stay readable." },
-  { name: "Normal", desc: "Basic plus shorter variable and function names." },
-  { name: "Strong", desc: "Normal plus a second optimisation pass. Recommended." },
-  { name: "Heavy", desc: "Three passes and unused function arguments removed." },
-  { name: "Max", desc: "Five passes and the most aggressive renaming. Smallest output, slowest build." }
+  { name: "Scripts", color: "#34D399", desc: "Minifies every script except main.js." },
+  { name: "Scripts + Manifest", color: "#2DD4BF", desc: "Scripts plus manifest.json." },
+  { name: "JSON (Few)", color: "#22D3EE", desc: "Scripts, manifest and the largest quarter of the other JSON files." },
+  { name: "JSON (More)", color: "#38BDF8", desc: "Scripts, manifest and the largest half of the other JSON files." },
+  { name: "JSON (Even More)", color: "#3B82F6", desc: "Scripts, manifest and the largest three quarters of the other JSON files." },
+  { name: "All JSON", color: "#312E81", desc: "Scripts, manifest and every JSON file in the pack." }
 ];
-const MIN_DEFAULT = 4;
+const MIN_JSON_SHARE = { 3: 0.25, 4: 0.5, 5: 0.75, 6: 1 };
 function minLevel(){
   const v = parseInt(($("#min-level") || {}).value, 10);
-  return v >= 1 && v <= 6 ? v : MIN_DEFAULT;
+  return v >= 1 && v <= 6 ? v : 6;
 }
-function terserOptionsFor(level){
-  const base = { module: true, ecma: 2022, format: { comments: false } };
-  const table = {
-    1: { compress: false, mangle: false },
-    2: { compress: { passes: 1 }, mangle: false },
-    3: { compress: { passes: 1 }, mangle: true },
-    4: { compress: { passes: 2 }, mangle: true },
-    5: { compress: { passes: 3, keep_fargs: false }, mangle: true },
-    6: { compress: { passes: 5, keep_fargs: false }, mangle: { toplevel: true } }
-  };
-  return Object.assign({}, base, table[level] || table[MIN_DEFAULT]);
+function minifyPlan(level){
+  if (!state.behEntries) return null;
+  const files = state.behEntries.filter(e => !e.name.endsWith("/") && e.name.toLowerCase() !== "scripts/main.js");
+  const js = files.filter(e => /\.js$/i.test(e.name));
+  const isManifest = e => /(^|\/)manifest\.json$/i.test(e.name) && e.name.split("/").length <= 2;
+  const manifest = files.filter(e => /\.json$/i.test(e.name) && isManifest(e));
+  const others = files.filter(e => /\.json$/i.test(e.name) && !isManifest(e)).sort((a, b) => b.uncompSize - a.uncompSize);
+  const share = MIN_JSON_SHARE[level] || 0;
+  const jsonUsed = share ? others.slice(0, Math.ceil(others.length * share)) : [];
+  const queue = js.concat(level >= 2 ? manifest : [], jsonUsed).sort((a, b) => b.uncompSize - a.uncompSize);
+  return { queue, js: js.length, manifest: level >= 2 ? manifest.length : 0, jsonUsed: jsonUsed.length, jsonTotal: others.length };
+}
+function renderMinPlan(){
+  const packs = $("#min-packs"), plan = $("#min-plan");
+  if (!packs || !plan) return;
+  if (state.behEntries){
+    packs.textContent = "Behaviour: " + (state.behFile || "loaded") + "  |  Resource: " + (state.resFile || (state.resBytes ? "loaded" : "not loaded"));
+    const pl = minifyPlan(minLevel());
+    const parts = [pl.js + " script(s)"];
+    if (pl.manifest) parts.push("manifest");
+    if (pl.jsonUsed || minLevel() >= 3) parts.push(pl.jsonUsed + " of " + pl.jsonTotal + " other JSON");
+    plan.textContent = "Will minify " + pl.queue.length + " file(s): " + parts.join(", ") + ".";
+  } else {
+    packs.textContent = "No packs loaded yet. Load them on the Home page first.";
+    plan.textContent = "";
+  }
 }
 function setMinLevel(v, save){
-  v = Math.min(6, Math.max(1, v | 0 || MIN_DEFAULT));
-  const input = $("#min-level"), info = MIN_LEVELS[v - 1];
-  input.value = String(v);
-  $("#min-slider").style.setProperty("--f", String((v - 1) / 5));
-  const text = "Level " + v + " of 6: " + info.name;
-  $("#min-readout").textContent = text;
-  $("#min-badge").textContent = "L" + v + " " + info.name;
+  v = Math.min(6, Math.max(1, parseInt(v, 10) || 6));
+  const info = MIN_LEVELS[v - 1];
+  $("#min-level").value = String(v);
+  $("#min-box").style.setProperty("--lv", info.color);
+  $("#min-readout").textContent = "Level " + v + " of 6: " + info.name;
   $("#min-desc").textContent = info.desc;
-  input.setAttribute("aria-valuetext", text);
-  $$(".dock-tick").forEach(t => t.classList.toggle("active", Number(t.dataset.level) === v));
-  if (save){ try { localStorage.setItem("cb-min-level", String(v)); } catch (e){} }
+  $("#min-level").setAttribute("aria-valuetext", "Level " + v + " of 6: " + info.name);
+  $$(".min-tick").forEach(t => t.classList.toggle("active", Number(t.dataset.level) === v));
+  renderMinPlan();
+  if (save){ try { localStorage.setItem("cb-min-scope", String(v)); } catch (e){} }
 }
-function setMinCollapsed(collapsed, save){
-  const dock = $("#min-dock"), btn = $("#btn-min-toggle"), panel = $("#min-panel");
-  dock.dataset.collapsed = collapsed ? "true" : "false";
-  btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
-  btn.setAttribute("aria-label", collapsed ? "Expand minimisation controls" : "Collapse minimisation controls");
-  if (collapsed) panel.setAttribute("inert", ""); else panel.removeAttribute("inert");
-  if (save){ try { localStorage.setItem("cb-min-collapsed", collapsed ? "1" : "0"); } catch (e){} }
-}
-function initMinDock(){
-  const ticks = $("#min-ticks");
-  ticks.innerHTML = MIN_LEVELS.map((l, i) => '<button type="button" class="dock-tick" tabindex="-1" data-level="' + (i + 1) + '" style="--i:' + i + '"><b>' + (i + 1) + '</b><span>' + l.name + '</span></button>').join("");
-  let lvl = MIN_DEFAULT, collapsed = true;
-  try {
-    const sl = parseInt(localStorage.getItem("cb-min-level"), 10);
-    if (sl >= 1 && sl <= 6) lvl = sl;
-    const sc = localStorage.getItem("cb-min-collapsed");
-    if (sc === "0") collapsed = false;
-  } catch (e){}
+function initMinPage(){
+  $("#min-ticks").innerHTML = MIN_LEVELS.map((l, i) => '<button type="button" class="min-tick" tabindex="-1" data-level="' + (i + 1) + '" style="--i:' + i + ';--c:' + l.color + '"><i></i><b>' + (i + 1) + '</b><span>' + l.name + '</span></button>').join("");
+  let lvl = 6;
+  try { const sl = parseInt(localStorage.getItem("cb-min-scope"), 10); if (sl >= 1 && sl <= 6) lvl = sl; } catch (e){}
   setMinLevel(lvl, false);
-  setMinCollapsed(collapsed, false);
-  $("#min-level").addEventListener("input", e => setMinLevel(parseInt(e.target.value, 10), true));
-  ticks.addEventListener("click", e => {
-    const t = e.target.closest(".dock-tick");
-    if (t) setMinLevel(parseInt(t.dataset.level, 10), true);
+  $("#min-level").addEventListener("input", e => setMinLevel(e.target.value, true));
+  $("#min-ticks").addEventListener("click", e => {
+    const t = e.target.closest(".min-tick");
+    if (t) setMinLevel(t.dataset.level, true);
   });
-  $("#btn-min-toggle").addEventListener("click", () => setMinCollapsed($("#min-dock").dataset.collapsed !== "true", true));
-  const root = document.documentElement, dock = $("#min-dock"), nav = $(".bottom-nav");
-  const sync = () => {
-    root.style.setProperty("--dock-h", dock.offsetHeight + "px");
-    root.style.setProperty("--nav-h", (nav && nav.offsetHeight ? nav.offsetHeight : 0) + "px");
-  };
-  sync();
-  if (window.ResizeObserver){
-    const ro = new ResizeObserver(sync);
-    ro.observe(dock);
-    if (nav) ro.observe(nav);
-  }
-  window.addEventListener("resize", sync);
+}
+function showPage(name){
+  $("#main").hidden = name === "minify";
+  $("#page-minify").hidden = name !== "minify";
+  const t = $(".topbar-title");
+  if (t) t.textContent = name === "minify" ? "Archive / Crusaders / Minify" : "Archive / Crusaders / Customizer";
+  if (name === "minify") renderMinPlan();
 }
 async function generateMinifiedMcaddon(){
-  if (!state.behEntries) throw new Error("No Behaviour Pack loaded.");
+  if (!state.behEntries) throw new Error("No Behaviour Pack loaded. Load packs on the Home page first.");
   if (!state.resBytes) throw new Error("No Resource Pack loaded. Cannot generate .mcaddon.");
-  logLine2("LOADING MINIFIER...", "busy");
-  const Terser = await loadTerser();
-  const enc = new TextEncoder(), dec = new TextDecoder("utf-8");
-  const files = state.behEntries.filter(e => !e.name.endsWith("/"));
-  const isMain = e => e.name.toLowerCase() === "scripts/main.js";
-  const kind = e => isMain(e) ? "main" : /\.js$/i.test(e.name) ? "js" : /\.json$/i.test(e.name) ? "json" : "other";
-  const queue = files.filter(e => kind(e) === "js" || kind(e) === "json").sort((x, y) => y.uncompSize - x.uncompSize);
   const level = minLevel();
-  logLine2("MINIFYING " + queue.length + " FILE(S), BIGGEST FIRST, EFFORT " + level + "/6 " + MIN_LEVELS[level - 1].name.toUpperCase() + " (main.js untouched)...", "busy");
+  const plan = minifyPlan(level);
+  const files = state.behEntries.filter(e => !e.name.endsWith("/"));
+  const enc = new TextEncoder(), dec = new TextDecoder("utf-8");
+  let Terser = null;
+  if (plan.queue.some(e => /\.js$/i.test(e.name))){
+    logLine2("LOADING MINIFIER...", "busy");
+    Terser = await loadTerser();
+  }
+  logLine2("MINIFYING " + plan.queue.length + " FILE(S), BIGGEST FIRST, LEVEL " + level + "/6 " + MIN_LEVELS[level - 1].name.toUpperCase() + " (main.js untouched)...", "busy");
+  const tOpts = { module: true, ecma: 2022, format: { comments: false }, compress: { passes: 2 }, mangle: true };
   let before = 0, after = 0, done = 0;
   const failed = [];
   const results = new Map();
-  for (const e of queue){
+  for (const e of plan.queue){
     const src = dec.decode(decompressEntry(e));
     const srcBytes = enc.encode(src);
     let outBytes = srcBytes;
     try {
       let text;
-      if (kind(e) === "js"){
-        const r = await Terser.minify(src, terserOptionsFor(level));
+      if (/\.js$/i.test(e.name)){
+        const r = await Terser.minify(src, tOpts);
         if (!r || typeof r.code !== "string" || !r.code.length) throw new Error("empty output");
         text = r.code;
       } else {
@@ -1767,17 +1761,14 @@ async function generateMinifiedMcaddon(){
       failed.push(e.name + " (" + (err && err.message ? err.message : err) + ")");
     }
     before += srcBytes.length; after += outBytes.length;
-    results.set(e.name, outBytes);
+    if (outBytes !== srcBytes) results.set(e.name, outBytes);
   }
-  const newEntries = files.map(e => {
-    if (isMain(e)){
-      const bytes = enc.encode(state.currentMainJS);
-      return { name: e.name, method: 0, data: bytes, crc: crc32(bytes), uncompSize: bytes.length };
-    }
-    const m = results.get(e.name);
-    if (m) return { name: e.name, method: 0, data: m, crc: crc32(m), uncompSize: m.length };
-    return { name: e.name, method: e.method, data: e.compData, crc: e.crc, uncompSize: e.uncompSize };
-  });
+  const newEntries = [];
+  for (const e of files){
+    if (e.name.toLowerCase() === "scripts/main.js") newEntries.push(await deflateEntry(e.name, enc.encode(state.currentMainJS)));
+    else if (results.has(e.name)) newEntries.push(await deflateEntry(e.name, results.get(e.name)));
+    else newEntries.push({ name: e.name, method: e.method, data: e.compData, crc: e.crc, uncompSize: e.uncompSize });
+  }
   const behBytes = writeZip(newEntries);
   const behLabel = state.behVersion !== null ? String(state.behVersion) : "Custom";
   const resLabel = state.resVersion !== null ? String(state.resVersion) : "Custom";
@@ -1790,17 +1781,19 @@ async function generateMinifiedMcaddon(){
   validateArchive(out, [behName, resName]);
   const filename = "CrusadersBedrock(" + behLabel + ").mcaddon";
   const pct = before ? Math.round((1 - after / before) * 100) : 0;
-  logLine2("Minified " + done + "/" + queue.length + " files: " + before + " to " + after + " bytes (" + pct + "% smaller)", "ok");
+  logLine2("Minified " + done + "/" + plan.queue.length + " files: " + before + " to " + after + " bytes (" + pct + "% smaller)", "ok");
+  logLine2("Behaviour pack size: " + (state.behBytes ? state.behBytes.length : 0) + " to " + behBytes.length + " bytes", "ok");
   for (const f of failed) logLine2("Left unminified: " + f, "err");
   logLine2("MINIFIED MCADDON READY: " + filename, "ok");
   return { bytes: out, filename };
 }
+let logTarget = "#build-status";
 function logLine2(msg, kind){
   const el = document.createElement("div");
   el.className = "log-line" + (kind === "err" ? " err" : kind === "ok" ? " ok" : "");
   el.innerHTML = (kind === "busy" ? '<span class="spin"></span>' : "") + "<span></span>";
   el.querySelector("span:last-child").textContent = msg;
-  const box = $("#build-status");
+  const box = $(logTarget);
   box.appendChild(el);
   return el;
 }
@@ -1878,6 +1871,15 @@ function setActiveNav(key){
   $$(".bottom-nav button[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === key));
 }
 function goNav(key){
+  if (key === "minify"){
+    showPage("minify");
+    window.scrollTo(0, 0);
+    setActiveNav(key);
+    closeDrawer();
+    playSound("nav");
+    return;
+  }
+  if (!$("#page-minify").hidden) showPage("main");
   const target = NAV_TARGETS[key];
   if (target){
     const el = $(target);
@@ -1993,7 +1995,8 @@ function wire(){
     if (b.disabled) return;
     const orig = lbl.textContent;
     b.disabled = true; lbl.textContent = "Minifying...";
-    $("#build-status").innerHTML = "";
+    logTarget = "#min-status";
+    $("#min-status").innerHTML = "";
     try {
       const { bytes, filename } = await generateMinifiedMcaddon();
       downloadBlob(bytes, filename, "application/octet-stream");
@@ -2002,10 +2005,11 @@ function wire(){
       logLine2(err.message, "err");
       playSound("error");
     } finally {
+      logTarget = "#build-status";
       b.disabled = false; lbl.textContent = orig;
     }
   });
-  initMinDock();
+  initMinPage();
   updateDebug();
 }
 
