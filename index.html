@@ -528,6 +528,13 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
             Generate .mcaddon
           </button>
         </div>
+        <div style="margin-top:12px;">
+          <button class="btn btn-primary" id="btn-generate-min" style="width:100%;justify-content:center;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span id="btn-generate-min-label">Minify Scripts + JSON and Generate .mcaddon</span>
+          </button>
+          <div class="sub" style="margin:8px 0 0;">Minifies every script and JSON in the Behaviour Pack (biggest files first, main.js left untouched), attaches the Resource Pack, and downloads the .mcaddon. Needs an internet connection the first time (loads the minifier).</div>
+        </div>
         <div id="build-status" style="margin-top:14px;"></div>
       </section>
 
@@ -1546,6 +1553,108 @@ function generateMcaddon(){
   return { bytes: mcaddonBytes, filename };
 }
 
+const TERSER_URL = "https://cdn.jsdelivr.net/npm/terser@5.31.6/dist/bundle.min.js";
+let terserPromise = null;
+function loadTerser(){
+  if (window.Terser && window.Terser.minify) return Promise.resolve(window.Terser);
+  if (terserPromise) return terserPromise;
+  terserPromise = new Promise((resolve, reject) => {
+    const sc = document.createElement("script");
+    sc.src = TERSER_URL;
+    sc.onload = () => (window.Terser && window.Terser.minify) ? resolve(window.Terser) : reject(new Error("Minifier loaded but is unusable."));
+    sc.onerror = () => { terserPromise = null; reject(new Error("Could not load the minifier. Check your internet connection and try again.")); };
+    document.head.appendChild(sc);
+  });
+  return terserPromise;
+}
+function minifyJsonText(t){
+  t = t.replace(/^\uFEFF/, "");
+  let out = "", i = 0;
+  const n = t.length;
+  while (i < n){
+    const c = t[i];
+    if (c === '"'){
+      let j = i + 1;
+      while (j < n && t[j] !== '"'){ if (t[j] === "\\") j++; j++; }
+      out += t.slice(i, j + 1); i = j + 1;
+    } else if (c === "/" && t[i + 1] === "/"){
+      while (i < n && t[i] !== "\n") i++;
+    } else if (c === "/" && t[i + 1] === "*"){
+      const j = t.indexOf("*/", i + 2);
+      i = j < 0 ? n : j + 2;
+    } else if (c === " " || c === "\t" || c === "\n" || c === "\r"){
+      i++;
+    } else if ((c === "}" || c === "]") && out.endsWith(",")){
+      out = out.slice(0, -1) + c; i++;
+    } else {
+      out += c; i++;
+    }
+  }
+  JSON.parse(out);
+  return out;
+}
+async function generateMinifiedMcaddon(){
+  if (!state.behEntries) throw new Error("No Behaviour Pack loaded.");
+  if (!state.resBytes) throw new Error("No Resource Pack loaded. Cannot generate .mcaddon.");
+  logLine2("LOADING MINIFIER...", "busy");
+  const Terser = await loadTerser();
+  const enc = new TextEncoder(), dec = new TextDecoder("utf-8");
+  const files = state.behEntries.filter(e => !e.name.endsWith("/"));
+  const isMain = e => e.name.toLowerCase() === "scripts/main.js";
+  const kind = e => isMain(e) ? "main" : /\.js$/i.test(e.name) ? "js" : /\.json$/i.test(e.name) ? "json" : "other";
+  const queue = files.filter(e => kind(e) === "js" || kind(e) === "json").sort((x, y) => y.uncompSize - x.uncompSize);
+  logLine2("MINIFYING " + queue.length + " FILE(S), BIGGEST FIRST (main.js untouched)...", "busy");
+  let before = 0, after = 0, done = 0;
+  const failed = [];
+  const results = new Map();
+  for (const e of queue){
+    const src = dec.decode(decompressEntry(e));
+    const srcBytes = enc.encode(src);
+    let outBytes = srcBytes;
+    try {
+      let text;
+      if (kind(e) === "js"){
+        const r = await Terser.minify(src, { module: true, ecma: 2022, compress: { passes: 2 }, mangle: true, format: { comments: false } });
+        if (!r || typeof r.code !== "string" || !r.code.length) throw new Error("empty output");
+        text = r.code;
+      } else {
+        text = minifyJsonText(src);
+      }
+      outBytes = enc.encode(text);
+      done++;
+      logLine2(e.name + ": " + srcBytes.length + " to " + outBytes.length + " bytes", "ok");
+    } catch (err){
+      failed.push(e.name + " (" + (err && err.message ? err.message : err) + ")");
+    }
+    before += srcBytes.length; after += outBytes.length;
+    results.set(e.name, outBytes);
+  }
+  const newEntries = files.map(e => {
+    if (isMain(e)){
+      const bytes = enc.encode(state.currentMainJS);
+      return { name: e.name, method: 0, data: bytes, crc: crc32(bytes), uncompSize: bytes.length };
+    }
+    const m = results.get(e.name);
+    if (m) return { name: e.name, method: 0, data: m, crc: crc32(m), uncompSize: m.length };
+    return { name: e.name, method: e.method, data: e.compData, crc: e.crc, uncompSize: e.uncompSize };
+  });
+  const behBytes = writeZip(newEntries);
+  const behLabel = state.behVersion !== null ? String(state.behVersion) : "Custom";
+  const resLabel = state.resVersion !== null ? String(state.resVersion) : "Custom";
+  const behName = "CrusadersBedrock(" + behLabel + ")BEH.mcpack";
+  const resName = state.resVersion !== null ? "CrusadersBedrock[RES" + resLabel + "].mcpack" : "CrusadersBedrock[RESCustom].mcpack";
+  const behEntry = { name: behName, method: 0, data: behBytes, crc: crc32(behBytes), uncompSize: behBytes.length };
+  const resEntry = { name: resName, method: 0, data: state.resBytes, crc: crc32(state.resBytes), uncompSize: state.resBytes.length };
+  const out = writeZip([behEntry, resEntry]);
+  logLine2("VALIDATING...", "busy");
+  validateArchive(out, [behName, resName]);
+  const filename = "CrusadersBedrock(" + behLabel + ").mcaddon";
+  const pct = before ? Math.round((1 - after / before) * 100) : 0;
+  logLine2("Minified " + done + "/" + queue.length + " files: " + before + " to " + after + " bytes (" + pct + "% smaller)", "ok");
+  for (const f of failed) logLine2("Left unminified: " + f, "err");
+  logLine2("MINIFIED MCADDON READY: " + filename, "ok");
+  return { bytes: out, filename };
+}
 function logLine2(msg, kind){
   const el = document.createElement("div");
   el.className = "log-line" + (kind === "err" ? " err" : kind === "ok" ? " ok" : "");
@@ -1739,6 +1848,23 @@ function wire(){
     }
   });
 
+  $("#btn-generate-min").addEventListener("click", async () => {
+    const b = $("#btn-generate-min"), lbl = $("#btn-generate-min-label");
+    if (b.disabled) return;
+    const orig = lbl.textContent;
+    b.disabled = true; lbl.textContent = "Minifying...";
+    $("#build-status").innerHTML = "";
+    try {
+      const { bytes, filename } = await generateMinifiedMcaddon();
+      downloadBlob(bytes, filename, "application/octet-stream");
+      playSound("confirm");
+    } catch (err){
+      logLine2(err.message, "err");
+      playSound("error");
+    } finally {
+      b.disabled = false; lbl.textContent = orig;
+    }
+  });
   updateDebug();
 }
 
