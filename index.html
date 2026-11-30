@@ -26,7 +26,7 @@ html[data-theme="light"]{
   --shadow:0 5px #cdbfdc;
   color-scheme: light;
 }
-*{box-sizing:border-box;}
+*,*::before,*::after{box-sizing:border-box;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
 html,body{margin:0;padding:0;}
 body{
   background:var(--bg); color:var(--text); font-family:var(--font-ui);
@@ -272,7 +272,7 @@ footer{padding:28px 24px 100px;color:var(--muted);font-size:12px;font-family:var
 .min-go{width:100%;justify-content:center;font-size:16px;padding:14px 18px;}
 .min-go svg{width:20px;height:20px;flex:none;}
 .min-box{margin-top:26px;--lv:#3B82F6;}
-.min-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.min-head{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:12px;}
 .min-head label{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
 .min-readout{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--text);}
 .min-readout i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--lv);border:1px solid rgba(255,255,255,.3);}
@@ -292,7 +292,15 @@ footer{padding:28px 24px 100px;color:var(--muted);font-size:12px;font-family:var
 .min-plan{font-family:var(--font-mono);font-size:12px;color:var(--text2);}
 .min-result{font-family:var(--font-mono);font-size:12.5px;color:var(--text2);margin:16px 0 0;min-height:18px;}
 .min-result.err{color:var(--danger);}
-#min-log-panel{margin-top:14px;}
+#min-log-panel,#min-info-panel{margin-top:14px;}
+.min-list{list-style:none;margin:0;padding:0;font-family:var(--font-mono);font-size:12px;line-height:1.5;color:var(--muted);}
+.min-list li{position:relative;padding:3px 0 3px 14px;}
+.min-list li::before{content:"\2022";position:absolute;left:2px;}
+.min-list li.active{color:var(--text);}
+.min-list li.head{padding-left:0;margin-top:8px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.min-list li.head::before{content:none;}
+.min-list li.always{color:var(--text2);}
+@media(max-width:640px){.min-desc{min-height:42px;}.min-plan{min-height:54px;}}
 @media(min-width:801px){.sound-fab{bottom:20px;}}
 /* ---- duck mascot (from duckafy2) ---- */
 .duck{position:relative;height:52px;width:90px;margin:0 0 10px;flex:none;}
@@ -592,6 +600,12 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
           <div class="min-desc" id="min-desc" aria-live="polite"></div>
           <div class="min-plan" id="min-plan"></div>
         </div>
+        <details class="collapse-panel" id="min-info-panel">
+          <summary>Scope Details <span class="pill">9</span></summary>
+          <div class="collapse-body">
+            <ul class="min-list" id="min-list"></ul>
+          </div>
+        </details>
         <div class="min-result" id="min-result" aria-live="polite"></div>
         <details class="collapse-panel" id="min-log-panel">
           <summary>Minify Log <span class="pill" id="min-log-count">0</span></summary>
@@ -2065,15 +2079,15 @@ function minifyJsonText(t){
   return out;
 }
 const MIN_LEVELS = [
-  { name: "Scripts", color: "#34D399", desc: "Scripts only (not main.js)." },
-  { name: "Scripts + Manifest", color: "#2DD4BF", desc: "Scripts + manifest." },
-  { name: "JSON (Few)", color: "#22D3EE", desc: "+ largest 25% of other JSON." },
-  { name: "JSON (More)", color: "#38BDF8", desc: "+ largest 50% of other JSON." },
-  { name: "JSON (Even More)", color: "#3B82F6", desc: "+ largest 75% of other JSON." },
-  { name: "All JSON", color: "#312E81", desc: "+ all Behaviour JSON." },
-  { name: "All + Resource", short: "All + Res", color: "#6B21A8", desc: "+ Resource Pack JSON and scripts." },
-  { name: "PNG Lossless", short: "+ PNG", color: "#A21CAF", desc: "+ lossless PNGs (same pixels, animated skipped)." },
-  { name: "Zopfli Max", short: "Zopfli", color: "#BE123C", desc: "+ Zopfli compression (smallest, slowest)." }
+  { name: "Scripts", color: "#34D399", detail: "Every script except main.js: shorter names, no comments, dead code removed.", desc: "Scripts only (not main.js)." },
+  { name: "Scripts + Manifest", color: "#2DD4BF", detail: "+ manifest.json: spaces and comments stripped.", desc: "Scripts + manifest." },
+  { name: "JSON (Few)", color: "#22D3EE", detail: "+ biggest 25% of other Behaviour JSON.", desc: "+ largest 25% of other JSON." },
+  { name: "JSON (More)", color: "#38BDF8", detail: "+ biggest 50%.", desc: "+ largest 50% of other JSON." },
+  { name: "JSON (Even More)", color: "#3B82F6", detail: "+ biggest 75%.", desc: "+ largest 75% of other JSON." },
+  { name: "All JSON", color: "#312E81", detail: "+ every Behaviour JSON.", desc: "+ all Behaviour JSON." },
+  { name: "All + Resource", short: "All + Res", color: "#6B21A8", detail: "+ Resource Pack JSON and scripts.", desc: "+ Resource Pack JSON and scripts." },
+  { name: "PNG Lossless", short: "+ PNG", color: "#A21CAF", detail: "+ PNGs with identical pixels (refiltered, smaller palette or alpha dropped when exact). Animated skipped.", desc: "+ lossless PNGs (same pixels, animated skipped)." },
+  { name: "Zopfli Max", short: "Zopfli", color: "#BE123C", detail: "+ Zopfli on every changed file. Slowest, smallest.", desc: "+ Zopfli compression (smallest, slowest)." }
 ];
 const MIN_JSON_SHARE = { 3: 0.25, 4: 0.5, 5: 0.75, 6: 1, 7: 1, 8: 1, 9: 1 };
 function getResEntries(){
@@ -2139,11 +2153,15 @@ function setMinLevel(v, save){
   $("#min-desc").textContent = info.desc;
   $("#min-level").setAttribute("aria-valuetext", "Level " + v + "/9: " + info.name);
   $$(".min-tick").forEach(t => t.classList.toggle("active", Number(t.dataset.level) === v));
+  $$("#min-list li[data-level]").forEach(li => li.classList.toggle("active", Number(li.dataset.level) === v));
   renderMinPlan();
   if (save){ try { localStorage.setItem("cb-min-scope", String(v)); } catch (e){} }
 }
 function initMinPage(){
   $("#min-ticks").innerHTML = MIN_LEVELS.map((l, i) => '<button type="button" class="min-tick" tabindex="-1" data-level="' + (i + 1) + '" style="--i:' + i + '"><b>' + (i + 1) + '</b><span>' + (l.short || l.name) + '</span></button>').join("");
+  $("#min-list").innerHTML = MIN_LEVELS.map((l, i) => '<li data-level="' + (i + 1) + '"><b>' + (i + 1) + " " + l.name + ":</b> " + l.detail + "</li>").join("") +
+    '<li class="head">Always</li>' +
+    ["Biggest files first.", "main.js is never touched.", "A file that would not shrink keeps its original.", "Untouched files are copied byte for byte.", "Output is verified before download."].map(t => '<li class="always">' + t + "</li>").join("");
   let lvl = 6;
   try { const sl = parseInt(localStorage.getItem("cb-min-scope"), 10); if (sl >= 1 && sl <= 9) lvl = sl; } catch (e){}
   setMinLevel(lvl, false);
