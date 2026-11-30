@@ -276,13 +276,13 @@ footer{padding:28px 24px 100px;color:var(--muted);font-size:12px;font-family:var
 .min-readout i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--lv);border:1px solid rgba(255,255,255,.3);}
 .min-slider{position:relative;}
 .min-slider input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:56px;margin:0;background:transparent;cursor:pointer;}
-.min-slider input[type=range]::-webkit-slider-runnable-track{height:56px;border-radius:18px;background:linear-gradient(90deg,#34D399 0%,#2DD4BF 20%,#22D3EE 40%,#38BDF8 60%,#3B82F6 80%,#312E81 100%);}
+.min-slider input[type=range]::-webkit-slider-runnable-track{height:56px;border-radius:18px;background:linear-gradient(90deg,#34D399 0%,#2DD4BF 16.667%,#22D3EE 33.333%,#38BDF8 50%,#3B82F6 66.667%,#312E81 83.333%,#6B21A8 100%);}
 .min-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:40px;height:40px;margin-top:8px;border-radius:10px;border:5px solid #fff;background:var(--lv);box-shadow:0 3px 10px rgba(0,0,0,.45);}
-.min-slider input[type=range]::-moz-range-track{height:56px;border-radius:18px;background:linear-gradient(90deg,#34D399 0%,#2DD4BF 20%,#22D3EE 40%,#38BDF8 60%,#3B82F6 80%,#312E81 100%);}
+.min-slider input[type=range]::-moz-range-track{height:56px;border-radius:18px;background:linear-gradient(90deg,#34D399 0%,#2DD4BF 16.667%,#22D3EE 33.333%,#38BDF8 50%,#3B82F6 66.667%,#312E81 83.333%,#6B21A8 100%);}
 .min-slider input[type=range]::-moz-range-thumb{box-sizing:border-box;width:40px;height:40px;border-radius:10px;border:5px solid #fff;background:var(--lv);box-shadow:0 3px 10px rgba(0,0,0,.45);}
 .min-slider input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:20px;}
 .min-ticks{position:relative;height:58px;margin-top:8px;}
-.min-tick{position:absolute;top:0;left:calc(20px + (100% - 40px) * var(--i) / 5);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;padding:2px 0;color:var(--muted);font-family:var(--font-mono);font-size:11px;line-height:1.25;text-align:center;cursor:pointer;width:96px;}
+.min-tick{position:absolute;top:0;left:calc(20px + (100% - 40px) * var(--i) / 6);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;padding:2px 0;color:var(--muted);font-family:var(--font-mono);font-size:11px;line-height:1.25;text-align:center;cursor:pointer;width:96px;}
 .min-tick i{display:block;width:12px;height:12px;border-radius:4px;background:var(--c);border:1px solid rgba(255,255,255,.3);}
 .min-tick b{font-size:12px;}
 .min-tick.active{color:var(--text);}
@@ -586,7 +586,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
             <span class="min-readout"><i></i><span id="min-readout"></span></span>
           </div>
           <div class="min-slider" id="min-slider">
-            <input type="range" id="min-level" min="1" max="6" step="1" value="6" aria-describedby="min-desc">
+            <input type="range" id="min-level" min="1" max="7" step="1" value="6" aria-describedby="min-desc">
             <div class="min-ticks" id="min-ticks"></div>
           </div>
           <div class="min-desc" id="min-desc" aria-live="polite"></div>
@@ -1275,6 +1275,7 @@ async function loadGithubPacks(){
     const resRes = await fetch(state._resUrl);
     if (!resRes.ok) throw new Error("Failed to download Resource Pack (" + resRes.status + ").");
     state.resBytes = new Uint8Array(await resRes.arrayBuffer());
+    state.resEntries = null;
     logLine("Resource Pack downloaded (" + state.resBytes.length + " bytes)", "ok");
 
     await processBehaviourPack();
@@ -1306,6 +1307,7 @@ async function loadCustomPacks(){
     logLine("READING CUSTOM PACKS...", "busy");
     state.behBytes = new Uint8Array(await behFile.arrayBuffer());
     state.resBytes = new Uint8Array(await resFile.arrayBuffer());
+    state.resEntries = null;
     state.behFile = behFile.name; state.resFile = resFile.name;
     const behMatch = behFile.name.match(BEH_REGEX);
     state.behVersion = behMatch ? parseInt(behMatch[1], 10) : null;
@@ -1708,12 +1710,20 @@ const MIN_LEVELS = [
   { name: "JSON (Few)", color: "#22D3EE", desc: "Scripts, manifest and the largest quarter of the other JSON files." },
   { name: "JSON (More)", color: "#38BDF8", desc: "Scripts, manifest and the largest half of the other JSON files." },
   { name: "JSON (Even More)", color: "#3B82F6", desc: "Scripts, manifest and the largest three quarters of the other JSON files." },
-  { name: "All JSON", color: "#312E81", desc: "Scripts, manifest and every JSON file in the pack." }
+  { name: "All JSON", color: "#312E81", desc: "Scripts, manifest and every JSON file in the Behaviour Pack." },
+  { name: "All + Resource", short: "All + Res", color: "#6B21A8", desc: "Everything in level 6, plus every JSON file (and any script) in the Resource Pack. Images, sounds and other files are copied untouched." }
 ];
-const MIN_JSON_SHARE = { 3: 0.25, 4: 0.5, 5: 0.75, 6: 1 };
+const MIN_JSON_SHARE = { 3: 0.25, 4: 0.5, 5: 0.75, 6: 1, 7: 1 };
+function getResEntries(){
+  if (!state.resBytes) return null;
+  if (!state.resEntries){
+    try { state.resEntries = readZip(state.resBytes.buffer.slice(state.resBytes.byteOffset, state.resBytes.byteOffset + state.resBytes.byteLength)); } catch (e){ state.resEntries = null; }
+  }
+  return state.resEntries;
+}
 function minLevel(){
   const v = parseInt(($("#min-level") || {}).value, 10);
-  return v >= 1 && v <= 6 ? v : 6;
+  return v >= 1 && v <= 7 ? v : 6;
 }
 function minifyPlan(level){
   if (!state.behEntries) return null;
@@ -1725,7 +1735,12 @@ function minifyPlan(level){
   const share = MIN_JSON_SHARE[level] || 0;
   const jsonUsed = share ? others.slice(0, Math.ceil(others.length * share)) : [];
   const queue = js.concat(level >= 2 ? manifest : [], jsonUsed).sort((a, b) => b.uncompSize - a.uncompSize);
-  return { queue, js: js.length, manifest: level >= 2 ? manifest.length : 0, jsonUsed: jsonUsed.length, jsonTotal: others.length };
+  let resQueue = [];
+  if (level >= 7){
+    const re = getResEntries() || [];
+    resQueue = re.filter(e => !e.name.endsWith("/") && /\.(js|json)$/i.test(e.name)).sort((a, b) => b.uncompSize - a.uncompSize);
+  }
+  return { queue, resQueue, js: js.length, manifest: level >= 2 ? manifest.length : 0, jsonUsed: jsonUsed.length, jsonTotal: others.length };
 }
 function renderMinPlan(){
   const packs = $("#min-packs"), plan = $("#min-plan");
@@ -1736,28 +1751,29 @@ function renderMinPlan(){
     const parts = [pl.js + " script(s)"];
     if (pl.manifest) parts.push("manifest");
     if (pl.jsonUsed || minLevel() >= 3) parts.push(pl.jsonUsed + " of " + pl.jsonTotal + " other JSON");
-    plan.textContent = "Will minify " + pl.queue.length + " file(s): " + parts.join(", ") + ".";
+    if (minLevel() >= 7) parts.push(pl.resQueue.length + " Resource Pack file(s)");
+    plan.textContent = "Will minify " + (pl.queue.length + pl.resQueue.length) + " file(s): " + parts.join(", ") + ".";
   } else {
     packs.textContent = "No packs loaded yet. Load them on the Home page first.";
     plan.textContent = "";
   }
 }
 function setMinLevel(v, save){
-  v = Math.min(6, Math.max(1, parseInt(v, 10) || 6));
+  v = Math.min(7, Math.max(1, parseInt(v, 10) || 6));
   const info = MIN_LEVELS[v - 1];
   $("#min-level").value = String(v);
   $("#min-box").style.setProperty("--lv", info.color);
-  $("#min-readout").textContent = "Level " + v + " of 6: " + info.name;
+  $("#min-readout").textContent = "Level " + v + " of 7: " + info.name;
   $("#min-desc").textContent = info.desc;
-  $("#min-level").setAttribute("aria-valuetext", "Level " + v + " of 6: " + info.name);
+  $("#min-level").setAttribute("aria-valuetext", "Level " + v + " of 7: " + info.name);
   $$(".min-tick").forEach(t => t.classList.toggle("active", Number(t.dataset.level) === v));
   renderMinPlan();
   if (save){ try { localStorage.setItem("cb-min-scope", String(v)); } catch (e){} }
 }
 function initMinPage(){
-  $("#min-ticks").innerHTML = MIN_LEVELS.map((l, i) => '<button type="button" class="min-tick" tabindex="-1" data-level="' + (i + 1) + '" style="--i:' + i + ';--c:' + l.color + '"><i></i><b>' + (i + 1) + '</b><span>' + l.name + '</span></button>').join("");
+  $("#min-ticks").innerHTML = MIN_LEVELS.map((l, i) => '<button type="button" class="min-tick" tabindex="-1" data-level="' + (i + 1) + '" style="--i:' + i + ';--c:' + l.color + '"><i></i><b>' + (i + 1) + '</b><span>' + (l.short || l.name) + '</span></button>').join("");
   let lvl = 6;
-  try { const sl = parseInt(localStorage.getItem("cb-min-scope"), 10); if (sl >= 1 && sl <= 6) lvl = sl; } catch (e){}
+  try { const sl = parseInt(localStorage.getItem("cb-min-scope"), 10); if (sl >= 1 && sl <= 7) lvl = sl; } catch (e){}
   setMinLevel(lvl, false);
   $("#min-level").addEventListener("input", e => setMinLevel(e.target.value, true));
   $("#min-ticks").addEventListener("click", e => {
@@ -1772,24 +1788,11 @@ function showPage(name){
   if (t) t.textContent = name === "minify" ? "Archive / Crusaders / Minify" : "Archive / Crusaders / Customizer";
   if (name === "minify") renderMinPlan();
 }
-async function generateMinifiedMcaddon(){
-  if (!state.behEntries) throw new Error("No Behaviour Pack loaded. Load packs on the Home page first.");
-  if (!state.resBytes) throw new Error("No Resource Pack loaded. Cannot generate .mcaddon.");
-  const level = minLevel();
-  const plan = minifyPlan(level);
-  const files = state.behEntries.filter(e => !e.name.endsWith("/"));
-  const enc = new TextEncoder(), dec = new TextDecoder("utf-8");
-  let Terser = null;
-  if (plan.queue.some(e => /\.js$/i.test(e.name))){
-    logLine2("LOADING MINIFIER...", "busy");
-    Terser = await loadTerser();
-  }
-  logLine2("MINIFYING " + plan.queue.length + " FILE(S), BIGGEST FIRST, LEVEL " + level + "/6 " + MIN_LEVELS[level - 1].name.toUpperCase() + " (main.js untouched)...", "busy");
+async function minifyQueue(queue, Terser, stats){
+  const dec = new TextDecoder("utf-8"), enc = new TextEncoder();
   const tOpts = { module: true, ecma: 2022, format: { comments: false }, compress: { passes: 2 }, mangle: true };
-  let rawBefore = 0, rawAfter = 0, packBefore = 0, packAfter = 0, done = 0, kept = 0;
-  const failed = [];
   const changed = new Map();
-  for (const e of plan.queue){
+  for (const e of queue){
     try {
       const raw = decompressEntry(e);
       const src = dec.decode(raw);
@@ -1805,54 +1808,87 @@ async function generateMinifiedMcaddon(){
       const cand = packEntry(e.name, outBytes);
       if (cand.data.length < e.compSize){
         changed.set(e.name, cand);
-        done++;
-        rawBefore += raw.length; rawAfter += outBytes.length;
-        packBefore += e.compSize; packAfter += cand.data.length;
+        stats.done++;
+        stats.rawBefore += raw.length; stats.rawAfter += outBytes.length;
+        stats.packBefore += e.compSize; stats.packAfter += cand.data.length;
         logLine2(e.name + ": " + raw.length + " to " + outBytes.length + " bytes (in pack " + e.compSize + " to " + cand.data.length + ")", "ok");
       } else {
-        kept++;
+        stats.kept++;
         logLine2(e.name + ": kept original, minified would not be smaller once compressed (" + cand.data.length + " vs " + e.compSize + ")", "ok");
       }
     } catch (err){
-      failed.push(e.name + " (" + (err && err.message ? err.message : err) + ")");
+      stats.failed.push(e.name + " (" + (err && err.message ? err.message : err) + ")");
     }
     delete e._decoded;
   }
+  return changed;
+}
+async function generateMinifiedMcaddon(){
+  if (!state.behEntries) throw new Error("No Behaviour Pack loaded. Load packs on the Home page first.");
+  if (!state.resBytes) throw new Error("No Resource Pack loaded. Cannot generate .mcaddon.");
+  const level = minLevel();
+  const plan = minifyPlan(level);
+  const files = state.behEntries.filter(e => !e.name.endsWith("/"));
+  let Terser = null;
+  if (plan.queue.concat(plan.resQueue).some(e => /\.js$/i.test(e.name))){
+    logLine2("LOADING MINIFIER...", "busy");
+    Terser = await loadTerser();
+  }
+  const stats = { rawBefore: 0, rawAfter: 0, packBefore: 0, packAfter: 0, done: 0, kept: 0, failed: [] };
+  const total = plan.queue.length + plan.resQueue.length;
+  logLine2("LEVEL " + level + "/7 " + MIN_LEVELS[level - 1].name.toUpperCase() + ": " + total + " FILE(S), BIGGEST FIRST (main.js untouched)...", "busy");
+  logLine2("BEHAVIOUR PACK: " + plan.queue.length + " file(s)", "busy");
+  const behChanged = await minifyQueue(plan.queue, Terser, stats);
+  let resChanged = new Map();
+  if (level >= 7){
+    logLine2("RESOURCE PACK: " + plan.resQueue.length + " file(s)", "busy");
+    resChanged = await minifyQueue(plan.resQueue, Terser, stats);
+  }
   const newEntries = [], check = new Set();
+  let passed = 0;
   for (const e of files){
     if (e.name.toLowerCase() === "scripts/main.js"){
       const m = mainEntryFor(e);
-      if (m.data !== e.compData) check.add(e.name);
+      if (m.data !== e.compData) check.add(e.name); else passed++;
       newEntries.push(m);
-    } else if (changed.has(e.name)){
-      newEntries.push(changed.get(e.name));
+    } else if (behChanged.has(e.name)){
+      newEntries.push(behChanged.get(e.name));
       check.add(e.name);
     } else {
       newEntries.push(passEntry(e));
+      passed++;
     }
   }
   const behBytes = writeZip(newEntries);
   logLine2("VERIFYING...", "busy");
   verifyBehPack(behBytes, newEntries, check);
+  let resBytes = state.resBytes;
+  if (resChanged.size){
+    const rNew = getResEntries().map(e => resChanged.has(e.name) ? resChanged.get(e.name) : passEntry(e));
+    resBytes = writeZip(rNew);
+    verifyBehPack(resBytes, rNew, new Set(resChanged.keys()));
+    passed += rNew.length - resChanged.size;
+  }
   const behLabel = state.behVersion !== null ? String(state.behVersion) : "Custom";
   const resLabel = state.resVersion !== null ? String(state.resVersion) : "Custom";
   const behName = "CrusadersBedrock(" + behLabel + ")BEH.mcpack";
   const resName = state.resVersion !== null ? "CrusadersBedrock[RES" + resLabel + "].mcpack" : "CrusadersBedrock[RESCustom].mcpack";
   const behEntry = { name: behName, method: 0, data: behBytes, crc: crc32(behBytes), uncompSize: behBytes.length };
-  const resEntry = { name: resName, method: 0, data: state.resBytes, crc: crc32(state.resBytes), uncompSize: state.resBytes.length };
+  const resEntry = { name: resName, method: 0, data: resBytes, crc: crc32(resBytes), uncompSize: resBytes.length };
   const out = writeZip([behEntry, resEntry]);
   validateArchive(out, [behName, resName]);
-  verifyOuter(out, [behName, resName], [behBytes, state.resBytes]);
+  verifyOuter(out, [behName, resName], [behBytes, resBytes]);
   const filename = "CrusadersBedrock(" + behLabel + ").mcaddon";
-  const pct = packBefore ? Math.round((1 - packAfter / packBefore) * 100) : 0;
-  const origBeh = state.behBytes ? state.behBytes.length : 0;
-  logLine2("Minified " + done + " of " + plan.queue.length + " files, " + kept + " kept as original, " + failed.length + " failed.", "ok");
-  logLine2("Text size: " + rawBefore + " to " + rawAfter + " bytes. Size inside the pack: " + packBefore + " to " + packAfter + " bytes (" + pct + "% smaller).", "ok");
-  logLine2("Untouched files copied byte for byte: " + (files.length - changed.size - (check.has("scripts/main.js") ? 1 : 0)) + ".", "ok");
-  logLine2("Behaviour pack: " + origBeh + " to " + behBytes.length + " bytes. .mcaddon: " + out.length + " bytes (both packs " + (origBeh + state.resBytes.length) + " bytes before).", "ok");
-  for (const f of failed) logLine2("Left unminified: " + f, "err");
+  const pct = stats.packBefore ? Math.round((1 - stats.packAfter / stats.packBefore) * 100) : 0;
+  const origBeh = state.behBytes ? state.behBytes.length : 0, origRes = state.resBytes.length;
+  logLine2("Minified " + stats.done + " of " + total + " files, " + stats.kept + " kept as original, " + stats.failed.length + " failed.", "ok");
+  logLine2("Text size: " + stats.rawBefore + " to " + stats.rawAfter + " bytes. Size inside the packs: " + stats.packBefore + " to " + stats.packAfter + " bytes (" + pct + "% smaller).", "ok");
+  logLine2("Untouched files copied byte for byte: " + passed + ".", "ok");
+  logLine2("Behaviour pack: " + origBeh + " to " + behBytes.length + " bytes. Resource pack: " + origRes + " to " + resBytes.length + " bytes.", "ok");
+  logLine2(".mcaddon: " + out.length + " bytes (both packs " + (origBeh + origRes) + " bytes before).", "ok");
+  for (const f of stats.failed) logLine2("Left unminified: " + f, "err");
   logLine2("MINIFIED MCADDON READY: " + filename, "ok");
-  return { bytes: out, filename, summary: "Behaviour pack " + origBeh + " to " + behBytes.length + " bytes. .mcaddon " + out.length + " bytes." };
+  return { bytes: out, filename, summary: "Behaviour pack " + origBeh + " to " + behBytes.length + " bytes" + (level >= 7 ? ", Resource pack " + origRes + " to " + resBytes.length + " bytes" : "") + ". .mcaddon " + out.length + " bytes." };
 }
 let logTarget = "#build-status";
 function logLine2(msg, kind){
