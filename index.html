@@ -279,17 +279,15 @@ footer{padding:28px 24px 100px;color:var(--muted);font-size:12px;font-family:var
 .min-slider{position:relative;}
 .min-slider input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:56px;margin:0;background:transparent;cursor:pointer;}
 .min-slider input[type=range]::-webkit-slider-runnable-track{height:56px;border-radius:18px;background:linear-gradient(90deg,#34D399 0%,#2DD4BF 12.5%,#22D3EE 25%,#38BDF8 37.5%,#3B82F6 50%,#312E81 62.5%,#6B21A8 75%,#A21CAF 87.5%,#BE123C 100%);}
-.min-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:40px;height:40px;margin-top:8px;border-radius:10px;border:5px solid #fff;background:var(--lv);box-shadow:0 3px 10px rgba(0,0,0,.45);}
+.min-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:56px;height:56px;margin-top:0;border-radius:18px;border:5px solid #fff;background:var(--lv);box-shadow:none;}
 .min-slider input[type=range]::-moz-range-track{height:56px;border-radius:18px;background:linear-gradient(90deg,#34D399 0%,#2DD4BF 12.5%,#22D3EE 25%,#38BDF8 37.5%,#3B82F6 50%,#312E81 62.5%,#6B21A8 75%,#A21CAF 87.5%,#BE123C 100%);}
-.min-slider input[type=range]::-moz-range-thumb{box-sizing:border-box;width:40px;height:40px;border-radius:10px;border:5px solid #fff;background:var(--lv);box-shadow:0 3px 10px rgba(0,0,0,.45);}
+.min-slider input[type=range]::-moz-range-thumb{box-sizing:border-box;width:56px;height:56px;border-radius:18px;border:5px solid #fff;background:var(--lv);box-shadow:none;}
 .min-slider input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:20px;}
-.min-ticks{position:relative;height:58px;margin-top:8px;}
-.min-tick{position:absolute;top:0;left:calc(20px + (100% - 40px) * var(--i) / 8);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;padding:2px 0;color:var(--muted);font-family:var(--font-mono);font-size:11px;line-height:1.25;text-align:center;cursor:pointer;width:96px;}
-.min-tick i{display:block;width:12px;height:12px;border-radius:4px;background:var(--c);border:1px solid rgba(255,255,255,.3);}
-.min-tick b{font-size:12px;}
-.min-tick.active{color:var(--text);}
-.min-tick.active i{outline:2px solid var(--text);outline-offset:2px;}
-@media(max-width:640px){.min-tick span{display:none;}.min-ticks{height:34px;}.min-tick{width:30px;}}
+.min-ticks{position:relative;height:44px;margin-top:8px;}
+.min-tick{position:absolute;top:0;left:calc(28px + (100% - 56px) * var(--i) / 8);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;padding:2px 0;color:var(--muted);font-family:var(--font-mono);font-size:11px;line-height:1.25;text-align:center;cursor:pointer;width:96px;}
+.min-tick b{font-size:13px;}
+.min-tick.active{color:var(--text);font-weight:700;}
+@media(max-width:640px){.min-tick span{display:none;}.min-ticks{height:26px;}.min-tick{width:26px;}}
 .min-desc{font-size:14px;color:var(--text);margin:14px 0 4px;min-height:21px;}
 .min-plan{font-family:var(--font-mono);font-size:12px;color:var(--text2);}
 .min-result{font-family:var(--font-mono);font-size:12.5px;color:var(--text2);margin:16px 0 0;min-height:18px;}
@@ -576,7 +574,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
     <main id="page-minify" class="content" hidden>
       <section class="card" id="sec-minify">
         <h2>Minify</h2>
-        <div class="sub">Shrink the Behaviour Pack, attach the Resource Pack and download the .mcaddon. main.js is never touched.</div>
+        <div class="sub">Minifies the packs into a .mcaddon. Each level adds to the one before. main.js is never touched.</div>
         <div class="min-packs" id="min-packs"></div>
         <button class="btn btn-primary min-go" id="btn-generate-min" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -584,7 +582,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
         </button>
         <div class="min-box" id="min-box">
           <div class="min-head">
-            <label for="min-level">Minify scope</label>
+            <label for="min-level">Scope</label>
             <span class="min-readout"><i></i><span id="min-readout"></span></span>
           </div>
           <div class="min-slider" id="min-slider">
@@ -2067,15 +2065,15 @@ function minifyJsonText(t){
   return out;
 }
 const MIN_LEVELS = [
-  { name: "Scripts", color: "#34D399", desc: "Minifies every script except main.js." },
-  { name: "Scripts + Manifest", color: "#2DD4BF", desc: "Scripts plus manifest.json." },
-  { name: "JSON (Few)", color: "#22D3EE", desc: "Scripts, manifest and the largest quarter of the other JSON files." },
-  { name: "JSON (More)", color: "#38BDF8", desc: "Scripts, manifest and the largest half of the other JSON files." },
-  { name: "JSON (Even More)", color: "#3B82F6", desc: "Scripts, manifest and the largest three quarters of the other JSON files." },
-  { name: "All JSON", color: "#312E81", desc: "Scripts, manifest and every JSON file in the Behaviour Pack." },
-  { name: "All + Resource", short: "All + Res", color: "#6B21A8", desc: "Everything in level 6, plus every JSON file (and any script) in the Resource Pack. Images, sounds and other files are copied untouched." },
-  { name: "PNG Lossless", short: "+ PNG", color: "#A21CAF", desc: "Everything in level 7, plus lossless PNG optimisation. Pixels stay exactly identical. Unusual PNGs only get their data recompressed, animated PNGs are skipped." },
-  { name: "Zopfli Max", short: "Zopfli", color: "#BE123C", desc: "Everything in level 8, plus Zopfli compression on every file that changes. Smallest output, slowest build." }
+  { name: "Scripts", color: "#34D399", desc: "Scripts only (not main.js)." },
+  { name: "Scripts + Manifest", color: "#2DD4BF", desc: "Scripts + manifest." },
+  { name: "JSON (Few)", color: "#22D3EE", desc: "+ largest 25% of other JSON." },
+  { name: "JSON (More)", color: "#38BDF8", desc: "+ largest 50% of other JSON." },
+  { name: "JSON (Even More)", color: "#3B82F6", desc: "+ largest 75% of other JSON." },
+  { name: "All JSON", color: "#312E81", desc: "+ all Behaviour JSON." },
+  { name: "All + Resource", short: "All + Res", color: "#6B21A8", desc: "+ Resource Pack JSON and scripts." },
+  { name: "PNG Lossless", short: "+ PNG", color: "#A21CAF", desc: "+ lossless PNGs (same pixels, animated skipped)." },
+  { name: "Zopfli Max", short: "Zopfli", color: "#BE123C", desc: "+ Zopfli compression (smallest, slowest)." }
 ];
 const MIN_JSON_SHARE = { 3: 0.25, 4: 0.5, 5: 0.75, 6: 1, 7: 1, 8: 1, 9: 1 };
 function getResEntries(){
@@ -2107,21 +2105,28 @@ function minifyPlan(level){
   }
   return { queue, resQueue, js: js.length, manifest: level >= 2 ? manifest.length : 0, jsonUsed: jsonUsed.length, jsonTotal: others.length };
 }
+function fmtSize(n){
+  return n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(2) + " MB";
+}
+function plural(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
 function renderMinPlan(){
   const packs = $("#min-packs"), plan = $("#min-plan");
   if (!packs || !plan) return;
   if (state.behEntries){
-    packs.textContent = "Behaviour: " + (state.behFile || "loaded") + "  |  Resource: " + (state.resFile || (state.resBytes ? "loaded" : "not loaded"));
-    const pl = minifyPlan(minLevel());
-    const parts = [pl.js + " script(s)"];
+    packs.textContent = "Beh: " + (state.behFile || "loaded") + "  |  Res: " + (state.resFile || (state.resBytes ? "loaded" : "none"));
+    const lv = minLevel(), pl = minifyPlan(lv);
+    const parts = [plural(pl.js, "script")];
     if (pl.manifest) parts.push("manifest");
-    if (pl.jsonUsed || minLevel() >= 3) parts.push(pl.jsonUsed + " of " + pl.jsonTotal + " other JSON");
-    if (minLevel() >= 7) parts.push(pl.resQueue.length + " Resource Pack file(s)");
-    if (minLevel() >= 8) parts.push(pl.queue.filter(e => /\.png$/i.test(e.name)).length + " Behaviour PNG(s)");
-    if (minLevel() >= 9) parts.push("Zopfli");
-    plan.textContent = "Will minify " + (pl.queue.length + pl.resQueue.length) + " file(s): " + parts.join(", ") + ".";
+    if (lv >= 3) parts.push(pl.jsonUsed + "/" + pl.jsonTotal + " JSON");
+    if (lv >= 7) parts.push(plural(pl.resQueue.length, "Res file"));
+    if (lv >= 8){
+      const n = pl.queue.filter(e => /\.png$/i.test(e.name)).length;
+      if (n) parts.push(plural(n, "Beh PNG"));
+    }
+    if (lv >= 9) parts.push("Zopfli");
+    plan.textContent = "Minify " + plural(pl.queue.length + pl.resQueue.length, "file") + ", " + parts.join(", ") + ".";
   } else {
-    packs.textContent = "No packs loaded yet. Load them on the Home page first.";
+    packs.textContent = "No packs loaded. Load them on Home first.";
     plan.textContent = "";
   }
 }
@@ -2130,15 +2135,15 @@ function setMinLevel(v, save){
   const info = MIN_LEVELS[v - 1];
   $("#min-level").value = String(v);
   $("#min-box").style.setProperty("--lv", info.color);
-  $("#min-readout").textContent = "Level " + v + " of 9: " + info.name;
+  $("#min-readout").textContent = "Level " + v + "/9: " + info.name;
   $("#min-desc").textContent = info.desc;
-  $("#min-level").setAttribute("aria-valuetext", "Level " + v + " of 9: " + info.name);
+  $("#min-level").setAttribute("aria-valuetext", "Level " + v + "/9: " + info.name);
   $$(".min-tick").forEach(t => t.classList.toggle("active", Number(t.dataset.level) === v));
   renderMinPlan();
   if (save){ try { localStorage.setItem("cb-min-scope", String(v)); } catch (e){} }
 }
 function initMinPage(){
-  $("#min-ticks").innerHTML = MIN_LEVELS.map((l, i) => '<button type="button" class="min-tick" tabindex="-1" data-level="' + (i + 1) + '" style="--i:' + i + ';--c:' + l.color + '"><i></i><b>' + (i + 1) + '</b><span>' + (l.short || l.name) + '</span></button>').join("");
+  $("#min-ticks").innerHTML = MIN_LEVELS.map((l, i) => '<button type="button" class="min-tick" tabindex="-1" data-level="' + (i + 1) + '" style="--i:' + i + '"><b>' + (i + 1) + '</b><span>' + (l.short || l.name) + '</span></button>').join("");
   let lvl = 6;
   try { const sl = parseInt(localStorage.getItem("cb-min-scope"), 10); if (sl >= 1 && sl <= 9) lvl = sl; } catch (e){}
   setMinLevel(lvl, false);
@@ -2169,7 +2174,7 @@ async function minifyQueue(queue, Terser, stats){
         const r = pngOptimize(raw, useZopfli ? zopfliDeflate : null);
         if (!r){
           stats.kept++;
-          logLine2(e.name + ": kept original, no lossless gain possible", "ok");
+          logLine2(e.name + ": kept (no gain)", "ok");
           delete e._decoded;
           continue;
         }
@@ -2192,10 +2197,10 @@ async function minifyQueue(queue, Terser, stats){
         stats.done++;
         stats.rawBefore += raw.length; stats.rawAfter += outBytes.length;
         stats.packBefore += e.compSize; stats.packAfter += cand.data.length;
-        logLine2(e.name + ": " + raw.length + " to " + outBytes.length + " bytes (in pack " + e.compSize + " to " + cand.data.length + ")" + note, "ok");
+        logLine2(e.name + ": " + fmtSize(raw.length) + " to " + fmtSize(outBytes.length) + " (pack " + fmtSize(e.compSize) + " to " + fmtSize(cand.data.length) + ")" + note, "ok");
       } else {
         stats.kept++;
-        logLine2(e.name + ": kept original, new version would not be smaller once compressed (" + cand.data.length + " vs " + e.compSize + ")", "ok");
+        logLine2(e.name + ": kept (not smaller: " + fmtSize(cand.data.length) + " vs " + fmtSize(e.compSize) + ")", "ok");
       }
     } catch (err){
       stats.failed.push(e.name + " (" + (err && err.message ? err.message : err) + ")");
@@ -2212,23 +2217,23 @@ async function generateMinifiedMcaddon(){
   const files = state.behEntries.filter(e => !e.name.endsWith("/"));
   useZopfli = false;
   if (level >= 9){
-    logLine2("LOADING ZOPFLI...", "busy");
+    logLine2("Loading Zopfli...", "busy");
     useZopfli = await ensureZopfli();
-    if (!useZopfli) logLine2("Zopfli unavailable, using level 9 compression instead", "err");
+    if (!useZopfli) logLine2("Zopfli unavailable, using standard level 9", "err");
   }
   let Terser = null;
   if (plan.queue.concat(plan.resQueue).some(e => /\.js$/i.test(e.name))){
-    logLine2("LOADING MINIFIER...", "busy");
+    logLine2("Loading minifier...", "busy");
     Terser = await loadTerser();
   }
   const stats = { rawBefore: 0, rawAfter: 0, packBefore: 0, packAfter: 0, done: 0, kept: 0, failed: [] };
   const total = plan.queue.length + plan.resQueue.length;
-  logLine2("LEVEL " + level + "/9 " + MIN_LEVELS[level - 1].name.toUpperCase() + ": " + total + " FILE(S), BIGGEST FIRST (main.js untouched)...", "busy");
-  logLine2("BEHAVIOUR PACK: " + plan.queue.length + " file(s)", "busy");
+  logLine2("Level " + level + "/9: " + total + " files, biggest first.", "busy");
+  logLine2("Beh pack: " + plural(plan.queue.length, "file"), "busy");
   const behChanged = await minifyQueue(plan.queue, Terser, stats);
   let resChanged = new Map();
   if (level >= 7){
-    logLine2("RESOURCE PACK: " + plan.resQueue.length + " file(s)", "busy");
+    logLine2("Res pack: " + plural(plan.resQueue.length, "file"), "busy");
     resChanged = await minifyQueue(plan.resQueue, Terser, stats);
   }
   const newEntries = [], check = new Set();
@@ -2247,7 +2252,7 @@ async function generateMinifiedMcaddon(){
     }
   }
   const behBytes = writeZip(newEntries);
-  logLine2("VERIFYING...", "busy");
+  logLine2("Verifying...", "busy");
   verifyBehPack(behBytes, newEntries, check);
   let resBytes = state.resBytes;
   if (resChanged.size){
@@ -2268,14 +2273,14 @@ async function generateMinifiedMcaddon(){
   const filename = "CrusadersBedrock(" + behLabel + ").mcaddon";
   const pct = stats.packBefore ? Math.round((1 - stats.packAfter / stats.packBefore) * 100) : 0;
   const origBeh = state.behBytes ? state.behBytes.length : 0, origRes = state.resBytes.length;
-  logLine2("Minified " + stats.done + " of " + total + " files, " + stats.kept + " kept as original, " + stats.failed.length + " failed.", "ok");
-  logLine2("Text size: " + stats.rawBefore + " to " + stats.rawAfter + " bytes. Size inside the packs: " + stats.packBefore + " to " + stats.packAfter + " bytes (" + pct + "% smaller).", "ok");
-  logLine2("Untouched files copied byte for byte: " + passed + ".", "ok");
-  logLine2("Behaviour pack: " + origBeh + " to " + behBytes.length + " bytes. Resource pack: " + origRes + " to " + resBytes.length + " bytes.", "ok");
-  logLine2(".mcaddon: " + out.length + " bytes (both packs " + (origBeh + origRes) + " bytes before).", "ok");
+  logLine2("Minified " + stats.done + "/" + total + ", " + stats.kept + " kept, " + stats.failed.length + " failed.", "ok");
+  logLine2("Text " + fmtSize(stats.rawBefore) + " to " + fmtSize(stats.rawAfter) + ". In packs " + fmtSize(stats.packBefore) + " to " + fmtSize(stats.packAfter) + " (" + pct + "% smaller).", "ok");
+  logLine2("Untouched, copied as is: " + passed + ".", "ok");
+  logLine2("Beh " + fmtSize(origBeh) + " to " + fmtSize(behBytes.length) + ". Res " + fmtSize(origRes) + " to " + fmtSize(resBytes.length) + ".", "ok");
+  logLine2(".mcaddon " + fmtSize(out.length) + " (packs were " + fmtSize(origBeh + origRes) + ").", "ok");
   for (const f of stats.failed) logLine2("Left unminified: " + f, "err");
-  logLine2("MINIFIED MCADDON READY: " + filename, "ok");
-  return { bytes: out, filename, summary: "Behaviour pack " + origBeh + " to " + behBytes.length + " bytes" + (level >= 7 ? ", Resource pack " + origRes + " to " + resBytes.length + " bytes" : "") + ". .mcaddon " + out.length + " bytes." };
+  logLine2("Ready: " + filename, "ok");
+  return { bytes: out, filename, summary: "Beh " + fmtSize(origBeh) + " to " + fmtSize(behBytes.length) + (level >= 7 ? ", Res " + fmtSize(origRes) + " to " + fmtSize(resBytes.length) : "") + ", total " + fmtSize(out.length) + "." };
 }
 let logTarget = "#build-status";
 function logLine2(msg, kind){
