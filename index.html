@@ -289,6 +289,15 @@ footer{padding:28px 24px 100px;color:var(--muted);font-size:12px;font-family:var
 .trk-g{filter:grayscale(1);}
 .trk-c{clip-path:inset(0 calc(100% - (24px + (100% - 48px) * var(--f))) 0 0);}
 .min-slider.running .trk-c{clip-path:inset(0 calc(100% * (1 - var(--p))) 0 0);transition:clip-path .25s linear;}
+.trk-c::after{content:"";position:absolute;inset:0;opacity:0;background:linear-gradient(105deg,transparent 45%,rgba(235,225,255,.75) 50%,transparent 55%) 100% 0/300% 100% no-repeat;}
+.min-slider.running:not(.done) .trk-c::after{opacity:1;animation:barglint 2.6s ease-in-out infinite;}
+.min-trk::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(235,225,255,0),inset 0 0 14px rgba(235,225,255,0);}
+.min-slider.running:not(.done) .min-trk::after{animation:edgeglint 2.6s ease-in-out infinite;}
+.trk-edge{position:absolute;top:0;bottom:0;left:calc(100% * var(--p));width:4px;margin-left:-2px;display:none;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.95),rgba(255,255,255,.15));box-shadow:0 0 12px 3px rgba(235,225,255,.65);transition:left .25s linear;animation:edgepulse 1.3s ease-in-out infinite;}
+.min-slider.running:not(.done) .trk-edge{display:block;}
+@keyframes barglint{0%{background-position:100% 0}40%{background-position:0% 0}100%{background-position:0% 0}}
+@keyframes edgeglint{0%,50%,100%{box-shadow:inset 0 0 0 2px rgba(235,225,255,0),inset 0 0 14px rgba(235,225,255,0)}20%{box-shadow:inset 0 0 0 2px rgba(235,225,255,.8),inset 0 0 14px rgba(235,225,255,.45)}}
+@keyframes edgepulse{0%,100%{opacity:.55}50%{opacity:1}}
 .trk-speed{position:absolute;top:0;height:100%;display:none;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65);white-space:nowrap;}
 .min-slider.running .trk-speed{display:flex;}
 .min-slider input[type=range]{-webkit-appearance:none;appearance:none;position:relative;display:block;width:100%;height:48px;margin:0;background:transparent;cursor:pointer;}
@@ -623,7 +632,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
             <span class="min-readout"><i></i><span id="min-readout"></span></span>
           </div>
           <div class="min-slider" id="min-slider">
-            <div class="min-trk" aria-hidden="true"><div class="trk-g"></div><div class="trk-c"></div><div class="trk-speed" id="trk-speed"></div></div>
+            <div class="min-trk" aria-hidden="true"><div class="trk-g"></div><div class="trk-c"></div><div class="trk-edge"></div><div class="trk-speed" id="trk-speed"></div></div>
             <input type="range" id="min-level" min="1" max="9" step="1" value="6" aria-describedby="min-desc">
             <div class="min-ticks" id="min-ticks"></div>
           </div>
@@ -2215,13 +2224,14 @@ function setMinProgress(f, n, total, secs){
   lbl.style.visibility = rem >= tw + 28 ? "visible" : "hidden";
 }
 function startMinRun(){
+  $("#min-slider").classList.remove("done");
   $("#min-slider").classList.add("running");
   $("#min-level").disabled = true;
   setMinProgress(0, 0, 0, 0);
 }
 function endMinRun(){
   clearTimeout(minReset);
-  $("#min-slider").classList.remove("running");
+  $("#min-slider").classList.remove("running", "done");
   $("#min-level").disabled = false;
 }
 function clearMinOut(){
@@ -2640,6 +2650,7 @@ function wire(){
         res.textContent = "Minifying " + n + "/" + total + "...";
       });
       state.minOut = out;
+      $("#min-slider").classList.add("done");
       res.textContent = "Done: " + out.filename + ". " + out.summary;
       readyMinOut();
       minReset = setTimeout(endMinRun, 5000);
