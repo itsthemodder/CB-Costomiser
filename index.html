@@ -616,7 +616,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
     <main id="page-minify" class="content" hidden>
       <section class="card" id="sec-minify">
         <h2>Minify</h2>
-        <div class="sub">Each level adds to the previous. main.js is never touched.(compression level 8 recommended!)</div>
+        <div class="sub">Each level adds to the previous. main.js is never touched.</div>
         <div class="min-packs" id="min-packs"></div>
         <button class="btn btn-primary min-go" id="btn-generate-min" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -1665,8 +1665,8 @@ function generateMcaddon(){
   const names = innerPackNames();
   const behEntryName = names.beh, resEntryName = names.res;
 
-  const behEntry = { name: behEntryName, method: 0, data: state.builtBehaviourBytes, crc: crc32(state.builtBehaviourBytes), uncompSize: state.builtBehaviourBytes.length };
-  const resEntry = { name: resEntryName, method: 0, data: state.resBytes, crc: crc32(state.resBytes), uncompSize: state.resBytes.length };
+  const behEntry = outerEntry(behEntryName, state.builtBehaviourBytes);
+  const resEntry = outerEntry(resEntryName, state.resBytes);
   const mcaddonBytes = writeZip([behEntry, resEntry]);
 
   logLine2("VALIDATING...", "busy");
@@ -1709,7 +1709,7 @@ async function ensureZopfli(){
 function zopfliDeflate(bytes){
   if (!zopfliReady() || !bytes.length || bytes.length > 3000000) return null;
   const z = ZopfliMod;
-  const iters = bytes.length < 65536 ? 15 : bytes.length < 524288 ? 8 : 3;
+  const iters = bytes.length < 65536 ? 15 : bytes.length < 524288 ? 6 : 2;
   let bp = 0, out = 0, p = 0;
   try {
     bp = z.allocate(bytes, "i8", z.ALLOC_NORMAL);
@@ -1739,6 +1739,11 @@ function bestDeflate(bytes, noZopfli){
 }
 function packEntry(name, bytes, noZopfli){
   const b = (noZopfli && bytes.length > 1000000) ? { method: 0, data: bytes } : bestDeflate(bytes, noZopfli);
+  return { name, method: b.method, data: b.data, crc: crc32(bytes), uncompSize: bytes.length };
+}
+// (*deflate the pack inside the .mcaddon so its zip headers shrink*)
+function outerEntry(name, bytes){
+  const b = bestDeflate(bytes, false);
   return { name, method: b.method, data: b.data, crc: crc32(bytes), uncompSize: bytes.length };
 }
 function passEntry(e){
@@ -2085,8 +2090,18 @@ function pngOptimize(bytes, zopfli){
   return { bytes: best.bytes, label: best.spec.label };
 }
 
-function minifyJsonText(t){
+function minifyMcfunction(t){
+  return t.replace(/^\uFEFF/, "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(l => l && l[0] !== "#").join("\n") + "\n";
+}
+function minifyJsonText(t, keepHead){
   t = t.replace(/^\uFEFF/, "");
+  let head = "";
+  if (keepHead){
+    const ls = t.replace(/^\s+/, "").split("\n");
+    let k = 0;
+    while (k < ls.length && ls[k].trim().startsWith("//")) k++;
+    if (k) head = ls.slice(0, k).map(l => l.replace(/\s+$/, "")).join("\n") + "\n";
+  }
   let out = "", i = 0;
   const n = t.length;
   while (i < n){
@@ -2109,7 +2124,7 @@ function minifyJsonText(t){
     }
   }
   JSON.parse(out);
-  return out;
+  return head + out + "\n";
 }
 const MIN_LEVELS = [
   { name: "Scripts", color: "#34D399", detail: "All scripts but main.js, Terser.", desc: "Scripts (not main.js)." },
@@ -2118,9 +2133,9 @@ const MIN_LEVELS = [
   { name: "JSON (More)", color: "#38BDF8", detail: "50% of JSON.", desc: "50% of JSON." },
   { name: "JSON (Even More)", color: "#3B82F6", detail: "75% of JSON.", desc: "75% of JSON." },
   { name: "All JSON", color: "#312E81", detail: "100% of JSON.", desc: "100% of JSON." },
-  { name: "All + Resource", short: "All + Res", color: "#6B21A8", detail: "+ Res JSON and scripts.", desc: "+ Res JSON and scripts." },
+  { name: "All + Resource", short: "All + Res", color: "#6B21A8", detail: "+ Res JSON and scripts.", desc: "+ Res JSON, scripts, mcfunction." },
   { name: "PNG Lossless", short: "+ PNG", color: "#A21CAF", detail: "+ PNGs, identical pixels.", desc: "+ PNGs, same pixels." },
-  { name: "Zopfli Max", short: "Zopfli", color: "#BE123C", detail: "+ Zopfli on changed files.", desc: "+ Zopfli (smallest, slowest)." }
+  { name: "Zopfli Max", short: "Zopfli", color: "#BE123C", detail: "Zopfli on every file and the .mcaddon.", desc: "Zopfli on everything (smallest, slowest)." }
 ];
 const MIN_JSON_SHARE = { 3: 0.25, 4: 0.5, 5: 0.75, 6: 1, 7: 1, 8: 1, 9: 1 };
 function getResEntries(){
@@ -2140,7 +2155,7 @@ function minifyPlan(level){
   const js = files.filter(e => /\.js$/i.test(e.name));
   const isManifest = e => /(^|\/)manifest\.json$/i.test(e.name) && e.name.split("/").length <= 2;
   const manifest = files.filter(e => /\.json$/i.test(e.name) && isManifest(e));
-  const others = files.filter(e => /\.json$/i.test(e.name) && !isManifest(e)).sort((a, b) => b.uncompSize - a.uncompSize);
+  const others = files.filter(e => /\.(json|jsonc|mcfunction)$/i.test(e.name) && !isManifest(e)).sort((a, b) => b.uncompSize - a.uncompSize);
   const share = MIN_JSON_SHARE[level] || 0;
   const jsonUsed = share ? others.slice(0, Math.ceil(others.length * share)) : [];
   const pngs = level >= 8 ? files.filter(e => /\.png$/i.test(e.name)) : [];
@@ -2148,9 +2163,16 @@ function minifyPlan(level){
   let resQueue = [];
   if (level >= 7){
     const re = getResEntries() || [];
-    resQueue = re.filter(e => !e.name.endsWith("/") && (/\.(js|json)$/i.test(e.name) || (level >= 8 && /\.png$/i.test(e.name)))).sort((a, b) => b.uncompSize - a.uncompSize);
+    resQueue = re.filter(e => !e.name.endsWith("/") && (/\.(js|json|jsonc|mcfunction)$/i.test(e.name) || (level >= 8 && /\.png$/i.test(e.name)))).sort((a, b) => b.uncompSize - a.uncompSize);
   }
-  return { queue, resQueue, js: js.length, manifest: level >= 2 ? manifest.length : 0, jsonUsed: jsonUsed.length, jsonTotal: others.length };
+  let recQueue = [], resRecQueue = [];
+  if (level >= 9){
+    const used = new Set(queue.map(e => e.name));
+    recQueue = files.filter(e => !used.has(e.name));
+    const re = getResEntries() || [], rused = new Set(resQueue.map(e => e.name));
+    resRecQueue = re.filter(e => !e.name.endsWith("/") && !rused.has(e.name) && e.name.toLowerCase() !== "scripts/main.js");
+  }
+  return { queue, resQueue, recQueue, resRecQueue, js: js.length, manifest: level >= 2 ? manifest.length : 0, jsonUsed: jsonUsed.length, jsonTotal: others.length };
 }
 function fmtSize(n){
   return n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(2) + " MB";
@@ -2256,7 +2278,7 @@ function showPage(name){
 }
 async function minifyQueue(queue, Terser, stats){
   const dec = new TextDecoder("utf-8"), enc = new TextEncoder();
-  const tOpts = { module: true, ecma: 2022, format: { comments: false }, compress: { passes: 2 }, mangle: true };
+  const tOpts = { ecma: 2022, format: { comments: false, semicolons: false }, compress: { toplevel: false, sequences: false, join_vars: false, reduce_vars: false, evaluate: false, inline: false, collapse_vars: false, unused: false, booleans: false, comparisons: false, conditionals: false, if_return: false, loops: false }, mangle: { toplevel: false } };
   const changed = new Map();
   for (const e of queue){
     await new Promise(r => setTimeout(r, 0));
@@ -2281,7 +2303,7 @@ async function minifyQueue(queue, Terser, stats){
           if (!r || typeof r.code !== "string" || !r.code.length) throw new Error("empty output");
           text = r.code;
         } else {
-          text = minifyJsonText(src);
+          text = /\.mcfunction$/i.test(e.name) ? minifyMcfunction(src) : minifyJsonText(src, /starlib/i.test(e.name));
         }
         outBytes = enc.encode(text);
       }
@@ -2306,6 +2328,27 @@ async function minifyQueue(queue, Terser, stats){
   }
   return changed;
 }
+// (*level 9: zopfli untouched files too*)
+async function recompressQueue(queue, stats){
+  const changed = new Map();
+  for (const e of queue){
+    await new Promise(r => setTimeout(r, 0));
+    try {
+      const raw = decompressEntry(e);
+      const b = bestDeflate(raw, !useZopfli);
+      if (b.data.length < e.compSize){
+        changed.set(e.name, { name: e.name, method: b.method, data: b.data, crc: e.crc, uncompSize: e.uncompSize });
+        stats.recDone++; stats.recSaved += e.compSize - cand.data.length;
+      } else stats.kept++;
+    } catch (err){ stats.kept++; }
+    finally {
+      stats.processed++;
+      if (stats.onFile) stats.onFile();
+    }
+    delete e._decoded;
+  }
+  return changed;
+}
 async function generateMinifiedMcaddon(onProgress){
   if (!state.behEntries) throw new Error("Load packs on Home first.");
   if (!state.resBytes) throw new Error("No Resource Pack loaded.");
@@ -2323,9 +2366,9 @@ async function generateMinifiedMcaddon(onProgress){
     logLine2("Loading minifier...", "busy");
     Terser = await loadTerser();
   }
-  const stats = { rawBefore: 0, rawAfter: 0, packBefore: 0, packAfter: 0, done: 0, kept: 0, processed: 0, failed: [] };
+  const stats = { recDone: 0, recSaved: 0, rawBefore: 0, rawAfter: 0, packBefore: 0, packAfter: 0, done: 0, kept: 0, processed: 0, failed: [] };
   const t0 = performance.now();
-  const total = plan.queue.length + plan.resQueue.length;
+  const total = plan.queue.length + plan.resQueue.length + plan.recQueue.length + plan.resRecQueue.length;
   const report = f => { if (onProgress) onProgress(f, stats.processed, total, (performance.now() - t0) / 1000); };
   stats.onFile = () => report(0.04 + 0.88 * (stats.processed / Math.max(1, total)));
   report(0.02);
@@ -2336,6 +2379,14 @@ async function generateMinifiedMcaddon(onProgress){
   if (level >= 7){
     logLine2("Res pack: " + plural(plan.resQueue.length, "file"), "busy");
     resChanged = await minifyQueue(plan.resQueue, Terser, stats);
+  }
+  if (level >= 9){
+    logLine2((useZopfli ? "Zopfli on " : "Deflate 9 on ") + plural(plan.recQueue.length + plan.resRecQueue.length, "untouched file") + "...", "busy");
+    const a = await recompressQueue(plan.recQueue, stats);
+    for (const [k, v] of a) behChanged.set(k, v);
+    const b = await recompressQueue(plan.resRecQueue, stats);
+    for (const [k, v] of b) resChanged.set(k, v);
+    logLine2("Recompressed " + stats.recDone + " more files, saved " + fmtSize(stats.recSaved) + ".", "ok");
   }
   report(0.93);
   const newEntries = [], check = new Set();
@@ -2368,8 +2419,8 @@ async function generateMinifiedMcaddon(onProgress){
   const resLabel = state.resVersion !== null ? String(state.resVersion) : "Custom";
   const names = innerPackNames();
   const behName = names.beh, resName = names.res;
-  const behEntry = { name: behName, method: 0, data: behBytes, crc: crc32(behBytes), uncompSize: behBytes.length };
-  const resEntry = { name: resName, method: 0, data: resBytes, crc: crc32(resBytes), uncompSize: resBytes.length };
+  const behEntry = outerEntry(behName, behBytes);
+  const resEntry = outerEntry(resName, resBytes);
   const out = writeZip([behEntry, resEntry]);
   validateArchive(out, [behName, resName]);
   verifyOuter(out, [behName, resName], [behBytes, resBytes]);
