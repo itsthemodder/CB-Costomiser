@@ -224,6 +224,33 @@ html[data-theme="light"] .code-block{background:#2a2036;color:#efe6f7;}
 .debug-table tr:last-child td{border-bottom:none;}
 
 /* ---- log / status ---- */
+.st-row{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;color:var(--text2);padding:5px 0;}
+.st-row .st-ic{width:15px;height:15px;flex-shrink:0;display:block;color:var(--muted);}
+.st-row .st-ic svg{width:15px;height:15px;display:block;}
+.st-row.ok{color:var(--success);}.st-row.ok .st-ic{color:var(--success);}
+.st-row.bad{color:var(--danger);}.st-row.bad .st-ic{color:var(--danger);}
+.st-err{font-family:var(--font-mono);font-size:11.5px;color:var(--danger);padding:4px 0 0 23px;}
+.watch-title{margin:0 0 10px;font-size:15px;font-weight:800;letter-spacing:.3px;color:var(--accent-text);}
+.watch-box{border:2px solid var(--border);border-radius:10px;background:var(--panel3);padding:10px;}
+.watch-box video{display:block;width:100%;max-height:360px;background:#000;border-radius:8px;border:2px solid var(--border);}
+.watch-box video[hidden]{display:none;}
+.watch-empty{font-family:var(--font-mono);font-size:12px;color:var(--muted);padding:10px 2px 0;}
+.watch-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;}
+.wbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:2px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);cursor:pointer;box-shadow:0 3px var(--press);transition:transform .08s,border-color .15s,background .15s;padding:0;}
+.wbtn:hover{border-color:var(--accent);}
+.wbtn:active{transform:translateY(3px);box-shadow:none;}
+.wbtn svg{width:20px;height:20px;display:block;}
+.wbtn-main{width:56px;background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
+.wbtn-main:hover{background:var(--accent-h);}
+.w-count{font-family:var(--font-mono);font-size:12px;color:var(--muted);min-width:44px;text-align:center;}
+.watch-scrub{display:flex;align-items:center;gap:10px;margin-top:12px;font-family:var(--font-mono);font-size:11.5px;color:var(--text2);}
+.watch-scrub input[type=range]{--p:0%;flex:1;-webkit-appearance:none;appearance:none;height:16px;margin:0;background:transparent;cursor:pointer;}
+.watch-scrub input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;border:2px solid var(--border);background:linear-gradient(90deg,var(--accent) var(--p),var(--panel) var(--p));}
+.watch-scrub input[type=range]::-moz-range-track{height:6px;border-radius:6px;border:2px solid var(--border);background:var(--panel);}
+.watch-scrub input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--accent);}
+.watch-scrub input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:5px;border:2px solid #fff;background:var(--accent);}
+.watch-scrub input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:5px;border:2px solid #fff;background:var(--accent);}
+.watch-scrub span{min-width:36px;text-align:center;}
 .log-line{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12.5px;color:var(--text2);padding:4px 0;}
 .log-line .spin{width:11px;height:11px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--accent-text);animation:spin 1s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
@@ -285,7 +312,7 @@ footer{padding:28px 24px 100px;color:var(--muted);font-size:12px;font-family:var
 .min-readout i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--lv);border:1px solid rgba(255,255,255,.3);}
 .min-slider{position:relative;--f:0.67;--p:0;margin-top:2px;}
 .min-trk{position:absolute;left:0;right:0;top:0;height:48px;border-radius:16px;overflow:hidden;pointer-events:none;}
-.trk-g,.trk-c{position:absolute;inset:0;background:linear-gradient(90deg,#34D399 0%,#2DD4BF 12.5%,#22D3EE 25%,#38BDF8 37.5%,#3B82F6 50%,#312E81 62.5%,#6B21A8 75%,#A21CAF 87.5%,#BE123C 100%);}
+.trk-g,.trk-c{position:absolute;inset:0;background:linear-gradient(90deg,#34D399 0%,#2DD4BF 20%,#38BDF8 40%,#6B21A8 60%,#A21CAF 80%,#BE123C 100%);}
 .trk-g{filter:grayscale(1);}
 .trk-c{clip-path:inset(0 calc(100% - (24px + (100% - 48px) * var(--f))) 0 0);}
 .min-slider.running .trk-c{clip-path:inset(0 calc(100% * (1 - var(--p))) 0 0);transition:clip-path .25s linear;}
@@ -311,7 +338,7 @@ footer{padding:28px 24px 100px;color:var(--muted);font-size:12px;font-family:var
 .min-slider.running input[type=range]::-moz-range-thumb{opacity:0;}
 .min-ticks{position:relative;height:42px;margin-top:6px;transition:opacity .2s;}
 .min-slider.running .min-ticks{opacity:.35;pointer-events:none;}
-.min-tick{position:absolute;top:0;left:calc(24px + (100% - 48px) * var(--i) / 8);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;padding:2px 0;color:var(--muted);font-family:var(--font-mono);font-size:11px;line-height:1.25;text-align:center;cursor:pointer;width:96px;}
+.min-tick{position:absolute;top:0;left:calc(24px + (100% - 48px) * var(--i) / 5);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;padding:2px 0;color:var(--muted);font-family:var(--font-mono);font-size:11px;line-height:1.25;text-align:center;cursor:pointer;width:96px;}
 .min-tick b{font-size:13px;}
 .min-tick.active{color:var(--text);font-weight:700;}
 @media(max-width:640px){.min-tick span{display:none;}.min-ticks{height:24px;}.min-tick{width:26px;}}
@@ -534,9 +561,31 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
         </div>
 
         <div class="card" id="sec-toggles">
-          <h2>Status</h2>
-          <div class="sub">Pipeline log</div>
-          <div id="status-log"></div>
+          <details class="collapse-panel" id="status-panel" style="margin-top:0;">
+            <summary>Status <span class="pill" id="status-pill">0/2</span></summary>
+            <div class="collapse-body">
+              <div class="st-row" id="st-beh"><span class="st-ic"></span><span class="st-tx"></span></div>
+              <div class="st-row" id="st-res"><span class="st-ic"></span><span class="st-tx"></span></div>
+              <div class="st-err" id="st-err" hidden></div>
+            </div>
+          </details>
+          <details class="collapse-panel" id="watch-panel">
+            <summary>Watch while it loads</summary>
+            <div class="collapse-body">
+              <h3 class="watch-title">Watch While You Wait</h3>
+              <div class="watch-box">
+                <video id="watch-video" playsinline preload="none"></video>
+                <div class="watch-empty" id="watch-empty" hidden>No videos found in the MP4s folder.</div>
+                <div class="watch-bar">
+                  <button type="button" class="wbtn" id="w-prev" aria-label="Previous video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg></button>
+                  <button type="button" class="wbtn wbtn-main" id="w-play" aria-label="Pause"></button>
+                  <button type="button" class="wbtn" id="w-next" aria-label="Next video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"/></svg></button>
+                  <span class="w-count" id="w-count">1</span>
+                </div>
+                <div class="watch-scrub"><span id="w-cur">0:00</span><input type="range" id="w-seek" min="0" max="1000" step="1" value="0" aria-label="Video progress"><span id="w-dur">0:00</span></div>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -633,14 +682,14 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;}
           </div>
           <div class="min-slider" id="min-slider">
             <div class="min-trk" aria-hidden="true"><div class="trk-g"></div><div class="trk-c"></div><div class="trk-edge"></div><div class="trk-speed" id="trk-speed"></div></div>
-            <input type="range" id="min-level" min="1" max="9" step="1" value="6" aria-describedby="min-desc">
+            <input type="range" id="min-level" min="1" max="6" step="1" value="5" aria-describedby="min-desc">
             <div class="min-ticks" id="min-ticks"></div>
           </div>
           <div class="min-desc" id="min-desc" aria-live="polite"></div>
           <div class="min-plan" id="min-plan"></div>
         </div>
         <details class="collapse-panel" id="min-info-panel">
-          <summary>Scope Details <span class="pill">9</span></summary>
+          <summary>Scope Details <span class="pill">6</span></summary>
           <div class="collapse-body">
             <ul class="min-list" id="min-list"></ul>
           </div>
@@ -739,6 +788,7 @@ const BASE_PATH    = "base";
 
 const BEH_REGEX = /^BedrockV\((\d+)\)R\[BEH\]\+\.mcpack$/;
 const RES_REGEX = /^CrusadersBedrock\[RES(\d+)\]\.mcpack$/;
+const ADDON_REGEX = /^CrusBedrockV\(?(\d+)\)?\.mcaddon$/;
 
 const FEATURE_CONFIG = {
   "grave.js": { name: "Graves", desc: "Player death creates a temporary soul chest grave that despawns after an hour." },
@@ -1217,17 +1267,32 @@ function writeZip(entries){
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-function logLine(msg, kind){
-  const el = document.createElement("div");
-  el.className = "log-line" + (kind === "err" ? " err" : kind === "ok" ? " ok" : "");
-  el.innerHTML = (kind === "busy" ? '<span class="spin"></span>' : "") + "<span></span>";
-  el.querySelector("span:last-child").textContent = msg;
-  const log = $("#status-log");
-  log.appendChild(el);
-  log.scrollTop = log.scrollHeight;
-  return el;
+const ST_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><polyline points="7.5 12.5 10.7 15.6 16.5 9"/></svg>';
+const ST_CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><line x1="8.8" y1="8.8" x2="15.2" y2="15.2"/><line x1="15.2" y1="8.8" x2="8.8" y2="15.2"/></svg>';
+function setStatusRow(id, ok, text, bad){
+  const r = $("#st-" + id);
+  if (!r) return;
+  r.className = "st-row" + (ok ? " ok" : bad ? " bad" : "");
+  r.querySelector(".st-ic").innerHTML = ok ? ST_TICK : ST_CROSS;
+  r.querySelector(".st-tx").textContent = text;
+  $("#status-pill").textContent = ($("#st-beh").classList.contains("ok") ? 1 : 0) + ($("#st-res").classList.contains("ok") ? 1 : 0) + "/2";
 }
-function clearLog(){ $("#status-log").innerHTML = ""; }
+function resetStatus(){
+  setStatusRow("beh", false, "Behaviour Pack not downloaded");
+  setStatusRow("res", false, "Resource Pack not downloaded");
+  const e = $("#st-err"); e.hidden = true; e.textContent = "";
+}
+function logLine(msg, kind){
+  let m;
+  if ((m = /^(Behaviour|Resource) Pack downloaded \((\d+) bytes\)/.exec(msg))) setStatusRow(m[1] === "Behaviour" ? "beh" : "res", true, msg);
+  else if ((m = /^DOWNLOADING (BEHAVIOUR|RESOURCE) PACK/.exec(msg))) setStatusRow(m[1] === "BEHAVIOUR" ? "beh" : "res", false, (m[1] === "BEHAVIOUR" ? "Behaviour" : "Resource") + " Pack downloading...");
+  else if (kind === "err"){
+    const e = $("#st-err"); e.textContent = msg; e.hidden = false;
+    $("#status-panel").open = true;
+  }
+  return null;
+}
+function clearLog(){ resetStatus(); }
 
 function setBehRow(status, cls){
   $("#row-beh-status").textContent = status;
@@ -1297,20 +1362,29 @@ async function checkGithub(){
     logLine("FINDING LATEST PACKS...", "busy");
     const beh = findLatest(files, BEH_REGEX);
     const res = findLatest(files, RES_REGEX);
-    if (!beh) throw new Error("No Behaviour Pack matching the expected filename pattern was found in " + BASE_PATH + "/.");
-    if (!res) throw new Error("No Resource Pack matching the expected filename pattern was found in " + BASE_PATH + "/.");
-    state.behVersion = beh.version; state.behFile = beh.file.name; state._behUrl = beh.file.download_url;
-    state.resVersion = res.version; state.resFile = res.file.name; state._resUrl = res.file.download_url;
+    const add = findLatest(files, ADDON_REGEX);
+    state._addonUrl = null; state._addonName = null; state._behUrl = null; state._resUrl = null;
+    if (add && (!beh || add.version > beh.version)){
+      // (*newer .mcaddon wins, packs read from inside it*)
+      state._addonUrl = add.file.download_url; state._addonName = add.file.name;
+      state.behVersion = add.version; state.behFile = "BedrockV(" + add.version + ")R[BEH]+.mcpack";
+      state.resVersion = res ? res.version : null; state.resFile = res ? res.file.name : "from " + add.file.name;
+    } else {
+      if (!beh) throw new Error("No Behaviour Pack matching the expected filename pattern was found in " + BASE_PATH + "/.");
+      if (!res) throw new Error("No Resource Pack matching the expected filename pattern was found in " + BASE_PATH + "/.");
+      state.behVersion = beh.version; state.behFile = beh.file.name; state._behUrl = beh.file.download_url;
+      state.resVersion = res.version; state.resFile = res.file.name; state._resUrl = res.file.download_url;
+    }
     $("#row-beh-ver").textContent = "V" + state.behVersion;
     $("#row-beh-file").textContent = state.behFile;
-    $("#row-res-ver").textContent = "RES" + state.resVersion;
+    $("#row-res-ver").textContent = state.resVersion !== null ? "RES" + state.resVersion : "RES";
     $("#row-res-file").textContent = state.resFile;
     $("#sv-beh").textContent = "V" + state.behVersion;
-    $("#sv-res").textContent = "RES" + state.resVersion;
+    $("#sv-res").textContent = state.resVersion !== null ? "RES" + state.resVersion : "RES";
     $("#stat-beh").textContent = "V" + state.behVersion;
-    $("#stat-res").textContent = "RES" + state.resVersion;
+    $("#stat-res").textContent = state.resVersion !== null ? "RES" + state.resVersion : "RES";
     setBehRow("latest found", "ok"); setResRow("latest found", "ok");
-    logLine("Behaviour: " + state.behFile, "ok");
+    logLine("Behaviour: " + state.behFile + (state._addonName ? " (from " + state._addonName + ")" : ""), "ok");
     logLine("Resource: " + state.resFile, "ok");
     updateDebug();
     playSound("confirm");
@@ -1322,22 +1396,66 @@ async function checkGithub(){
   }
 }
 
+function packKind(data){
+  try {
+    const z = readZip(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+    const m = z.find(e => e.name.toLowerCase() === "manifest.json");
+    if (!m) return null;
+    const j = JSON.parse(new TextDecoder().decode(decompressEntry(m)).replace(/^\uFEFF/, ""));
+    const t = (j.modules || []).map(x => x.type);
+    return t.includes("resources") ? "res" : t.some(x => x === "data" || x === "script") ? "beh" : null;
+  } catch (e){ return null; }
+}
+function unpackMcaddon(bytes){
+  const entries = readZip(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  let beh = null, res = null;
+  for (const e of entries){
+    if (e.name.endsWith("/") || !/\.mcpack$/i.test(e.name)) continue;
+    const name = e.name.split("/").pop(), data = decompressEntry(e);
+    const kind = BEH_REGEX.test(name) ? "beh" : RES_REGEX.test(name) ? "res" : packKind(data);
+    if (kind === "beh" && !beh) beh = { name, bytes: data };
+    else if (kind === "res" && !res) res = { name, bytes: data };
+  }
+  if (!beh || !res) throw new Error("The .mcaddon does not hold both a Behaviour and a Resource .mcpack.");
+  return { beh, res };
+}
 async function loadGithubPacks(){
-  if (!state._behUrl || !state._resUrl){ await checkGithub(); }
+  if (!state._addonUrl && (!state._behUrl || !state._resUrl)){ await checkGithub(); }
   clearLog();
   try {
-    logLine("DOWNLOADING BEHAVIOUR PACK...", "busy");
-    const behRes = await fetch(state._behUrl);
-    if (!behRes.ok) throw new Error("Failed to download Behaviour Pack (" + behRes.status + ").");
-    state.behBytes = new Uint8Array(await behRes.arrayBuffer());
-    logLine("Behaviour Pack downloaded (" + state.behBytes.length + " bytes)", "ok");
+    if (state._addonUrl){
+      logLine("DOWNLOADING BEHAVIOUR PACK...", "busy");
+      logLine("DOWNLOADING RESOURCE PACK...", "busy");
+      const adRes = await fetch(state._addonUrl);
+      if (!adRes.ok) throw new Error("Failed to download " + state._addonName + " (" + adRes.status + ").");
+      const packs = unpackMcaddon(new Uint8Array(await adRes.arrayBuffer()));
+      state.behBytes = packs.beh.bytes; state.resBytes = packs.res.bytes; state.resEntries = null;
+      state.behFile = packs.beh.name; state.resFile = packs.res.name;
+      const bm = state.behFile.match(BEH_REGEX), rm = state.resFile.match(RES_REGEX);
+      if (bm) state.behVersion = parseInt(bm[1], 10);
+      if (rm) state.resVersion = parseInt(rm[1], 10);
+      $("#row-beh-ver").textContent = "V" + state.behVersion;
+      $("#row-beh-file").textContent = state.behFile + " (from " + state._addonName + ")";
+      $("#row-res-ver").textContent = state.resVersion !== null ? "RES" + state.resVersion : "RES";
+      $("#row-res-file").textContent = state.resFile + " (from " + state._addonName + ")";
+      $("#sv-beh").textContent = $("#stat-beh").textContent = "V" + state.behVersion;
+      $("#sv-res").textContent = $("#stat-res").textContent = state.resVersion !== null ? "RES" + state.resVersion : "RES";
+      logLine("Behaviour Pack downloaded (" + state.behBytes.length + " bytes)", "ok");
+      logLine("Resource Pack downloaded (" + state.resBytes.length + " bytes)", "ok");
+    } else {
+      logLine("DOWNLOADING BEHAVIOUR PACK...", "busy");
+      const behRes = await fetch(state._behUrl);
+      if (!behRes.ok) throw new Error("Failed to download Behaviour Pack (" + behRes.status + ").");
+      state.behBytes = new Uint8Array(await behRes.arrayBuffer());
+      logLine("Behaviour Pack downloaded (" + state.behBytes.length + " bytes)", "ok");
 
-    logLine("DOWNLOADING RESOURCE PACK...", "busy");
-    const resRes = await fetch(state._resUrl);
-    if (!resRes.ok) throw new Error("Failed to download Resource Pack (" + resRes.status + ").");
-    state.resBytes = new Uint8Array(await resRes.arrayBuffer());
-    state.resEntries = null;
-    logLine("Resource Pack downloaded (" + state.resBytes.length + " bytes)", "ok");
+      logLine("DOWNLOADING RESOURCE PACK...", "busy");
+      const resRes = await fetch(state._resUrl);
+      if (!resRes.ok) throw new Error("Failed to download Resource Pack (" + resRes.status + ").");
+      state.resBytes = new Uint8Array(await resRes.arrayBuffer());
+      state.resEntries = null;
+      logLine("Resource Pack downloaded (" + state.resBytes.length + " bytes)", "ok");
+    }
 
     await processBehaviourPack();
     setBehRow("loaded", "ok"); setResRow("loaded", "ok");
@@ -2129,15 +2247,11 @@ function minifyJsonText(t, keepHead){
 const MIN_LEVELS = [
   { name: "Scripts", color: "#34D399", detail: "All scripts but main.js, Terser.", desc: "Scripts (not main.js)." },
   { name: "Scripts + Manifest", color: "#2DD4BF", detail: "+ manifest.json.", desc: "Scripts + manifest." },
-  { name: "JSON (Few)", color: "#22D3EE", detail: "25% of JSON, biggest first.", desc: "25% of JSON." },
-  { name: "JSON (More)", color: "#38BDF8", detail: "50% of JSON.", desc: "50% of JSON." },
-  { name: "JSON (Even More)", color: "#3B82F6", detail: "75% of JSON.", desc: "75% of JSON." },
-  { name: "All JSON", color: "#312E81", detail: "100% of JSON.", desc: "100% of JSON." },
+  { name: "All JSON", color: "#38BDF8", detail: "+ every JSON, JSONC and mcfunction file.", desc: "+ all JSON and mcfunction." },
   { name: "All + Resource", short: "All + Res", color: "#6B21A8", detail: "+ Res JSON and scripts.", desc: "+ Res JSON, scripts, mcfunction." },
   { name: "PNG Lossless", short: "+ PNG", color: "#A21CAF", detail: "+ PNGs, identical pixels.", desc: "+ PNGs, same pixels." },
   { name: "Zopfli Max", short: "Zopfli", color: "#BE123C", detail: "Zopfli on every file and the .mcaddon.", desc: "Zopfli on everything (smallest, slowest)." }
 ];
-const MIN_JSON_SHARE = { 3: 0.25, 4: 0.5, 5: 0.75, 6: 1, 7: 1, 8: 1, 9: 1 };
 function getResEntries(){
   if (!state.resBytes) return null;
   if (!state.resEntries){
@@ -2147,7 +2261,7 @@ function getResEntries(){
 }
 function minLevel(){
   const v = parseInt(($("#min-level") || {}).value, 10);
-  return v >= 1 && v <= 9 ? v : 6;
+  return v >= 1 && v <= 6 ? v : 5;
 }
 function minifyPlan(level){
   if (!state.behEntries) return null;
@@ -2156,17 +2270,16 @@ function minifyPlan(level){
   const isManifest = e => /(^|\/)manifest\.json$/i.test(e.name) && e.name.split("/").length <= 2;
   const manifest = files.filter(e => /\.json$/i.test(e.name) && isManifest(e));
   const others = files.filter(e => /\.(json|jsonc|mcfunction)$/i.test(e.name) && !isManifest(e)).sort((a, b) => b.uncompSize - a.uncompSize);
-  const share = MIN_JSON_SHARE[level] || 0;
-  const jsonUsed = share ? others.slice(0, Math.ceil(others.length * share)) : [];
-  const pngs = level >= 8 ? files.filter(e => /\.png$/i.test(e.name)) : [];
+  const jsonUsed = level >= 3 ? others : [];
+  const pngs = level >= 5 ? files.filter(e => /\.png$/i.test(e.name)) : [];
   const queue = js.concat(level >= 2 ? manifest : [], jsonUsed, pngs).sort((a, b) => b.uncompSize - a.uncompSize);
   let resQueue = [];
-  if (level >= 7){
+  if (level >= 4){
     const re = getResEntries() || [];
-    resQueue = re.filter(e => !e.name.endsWith("/") && (/\.(js|json|jsonc|mcfunction)$/i.test(e.name) || (level >= 8 && /\.png$/i.test(e.name)))).sort((a, b) => b.uncompSize - a.uncompSize);
+    resQueue = re.filter(e => !e.name.endsWith("/") && (/\.(js|json|jsonc|mcfunction)$/i.test(e.name) || (level >= 5 && /\.png$/i.test(e.name)))).sort((a, b) => b.uncompSize - a.uncompSize);
   }
   let recQueue = [], resRecQueue = [];
-  if (level >= 9){
+  if (level >= 6){
     const used = new Set(queue.map(e => e.name));
     recQueue = files.filter(e => !used.has(e.name));
     const re = getResEntries() || [], rused = new Set(resQueue.map(e => e.name));
@@ -2187,12 +2300,12 @@ function renderMinPlan(){
     const parts = [plural(pl.js, "script")];
     if (pl.manifest) parts.push("manifest");
     if (lv >= 3) parts.push(pl.jsonUsed + "/" + pl.jsonTotal + " JSON");
-    if (lv >= 7) parts.push(plural(pl.resQueue.length, "Res file"));
-    if (lv >= 8){
+    if (lv >= 4) parts.push(plural(pl.resQueue.length, "Res file"));
+    if (lv >= 5){
       const n = pl.queue.filter(e => /\.png$/i.test(e.name)).length;
       if (n) parts.push(plural(n, "Beh PNG"));
     }
-    if (lv >= 9) parts.push("Zopfli");
+    if (lv >= 6) parts.push("Zopfli");
     plan.textContent = "Minify " + plural(pl.queue.length + pl.resQueue.length, "file") + ", " + parts.join(", ") + ".";
   } else {
     packs.textContent = "No packs loaded. Load them on Home first.";
@@ -2201,28 +2314,28 @@ function renderMinPlan(){
 }
 let minPrev = null;
 function setMinLevel(v, save){
-  v = Math.min(9, Math.max(1, parseInt(v, 10) || 6));
+  v = Math.min(6, Math.max(1, parseInt(v, 10) || 5));
   const info = MIN_LEVELS[v - 1];
   $("#min-level").value = String(v);
-  $("#min-slider").style.setProperty("--f", String((v - 1) / 8));
+  $("#min-slider").style.setProperty("--f", String((v - 1) / 5));
   if (minPrev !== null && minPrev !== v) playSound("tick", v);
   minPrev = v;
   $("#min-box").style.setProperty("--lv", info.color);
-  $("#min-readout").textContent = "Level " + v + "/9: " + info.name;
+  $("#min-readout").textContent = "Level " + v + "/6: " + info.name;
   $("#min-desc").textContent = info.desc;
-  $("#min-level").setAttribute("aria-valuetext", "Level " + v + "/9: " + info.name);
+  $("#min-level").setAttribute("aria-valuetext", "Level " + v + "/6: " + info.name);
   $$(".min-tick").forEach(t => t.classList.toggle("active", Number(t.dataset.level) === v));
   $$("#min-list li[data-level]").forEach(li => li.classList.toggle("active", Number(li.dataset.level) === v));
   renderMinPlan();
-  if (save){ try { localStorage.setItem("cb-min-scope", String(v)); } catch (e){} }
+  if (save){ try { localStorage.setItem("cb-min-scope2", String(v)); } catch (e){} }
 }
 function initMinPage(){
   $("#min-ticks").innerHTML = MIN_LEVELS.map((l, i) => '<button type="button" class="min-tick" tabindex="-1" data-level="' + (i + 1) + '" style="--i:' + i + '"><b>' + (i + 1) + '</b><span>' + (l.short || l.name) + '</span></button>').join("");
   $("#min-list").innerHTML = MIN_LEVELS.map((l, i) => '<li data-level="' + (i + 1) + '"><b>' + (i + 1) + " " + l.name + ":</b> " + l.detail + "</li>").join("") +
     '<li class="head">Always</li>' +
     ["Biggest files first.", "main.js untouched.", "Files that don't shrink stay as is.", "Output verified before download."].map(t => '<li class="always">' + t + "</li>").join("");
-  let lvl = 6;
-  try { const sl = parseInt(localStorage.getItem("cb-min-scope"), 10); if (sl >= 1 && sl <= 9) lvl = sl; } catch (e){}
+  let lvl = 5;
+  try { const sl = parseInt(localStorage.getItem("cb-min-scope2"), 10); if (sl >= 1 && sl <= 6) lvl = sl; } catch (e){}
   setMinLevel(lvl, false);
   $("#min-level").addEventListener("input", e => setMinLevel(e.target.value, true));
   $("#min-ticks").addEventListener("click", e => {
@@ -2328,25 +2441,86 @@ async function minifyQueue(queue, Terser, stats){
   }
   return changed;
 }
-// (*level 9: zopfli untouched files too*)
+// (*zopfli runs in parallel web workers, falls back to main thread*)
+const ZW_TAIL = 'function zr(){return typeof ZopfliMod!=="undefined"&&ZopfliMod&&ZopfliMod.calledRun===true&&!!ZopfliMod._compress;}\n' +
+'function zd(b,it){const z=ZopfliMod;let bp=0,out=0,p=0;try{bp=z.allocate(b,"i8",z.ALLOC_NORMAL);out=z._createZopfliJsOutput();z._compress(bp,b.length,out,2,false,false,it,true,15);p=z._getBuffer(out);return z.HEAPU8.slice(p,p+z._getBufferSize(out));}catch(e){return null}finally{if(p)z._deallocate(p);if(out)z._deallocate(out);if(bp)z._deallocate(bp);}}\n' +
+'onmessage=async e=>{const d=e.data;for(let i=0;i<300&&!zr();i++)await new Promise(r=>setTimeout(r,50));let o=null;if(zr()){try{o=zd(new Uint8Array(d.buf),d.it)}catch(x){}}if(o)postMessage({id:d.id,out:o.buffer},[o.buffer]);else postMessage({id:d.id,out:null});};\n';
+let zpool = null;
+function getZPool(){
+  if (zpool) return zpool;
+  try {
+    const sc = Array.from(document.scripts).find(x => x.textContent.trimStart().startsWith("/* Zopfli"));
+    if (!sc || typeof Worker === "undefined" || typeof Blob === "undefined") return null;
+    const url = URL.createObjectURL(new Blob([sc.textContent + "\n" + ZW_TAIL], { type: "text/javascript" }));
+    const n = Math.max(1, Math.min((navigator.hardwareConcurrency || 4) - 1, 6));
+    const pend = new Map(), pool = { dead: false, ws: [], idle: [], q: [], url };
+    let nid = 0;
+    const dieAll = () => {
+      pool.dead = true;
+      for (const [, pp] of pend) pp.t.res(null);
+      pend.clear();
+      for (const t of pool.q) t.res(null);
+      pool.q = [];
+    };
+    const pump = () => {
+      while (!pool.dead && pool.idle.length && pool.q.length){
+        const w = pool.idle.pop(), t = pool.q.shift(), id = ++nid;
+        pend.set(id, { t, w });
+        w.postMessage({ id, buf: t.buf, it: t.it }, [t.buf]);
+      }
+    };
+    pool.run = (buf, it) => new Promise(res => {
+      if (pool.dead) return res(null);
+      pool.q.push({ buf, it, res });
+      pump();
+    });
+    for (let i = 0; i < n; i++){
+      const w = new Worker(url);
+      w.onmessage = e => {
+        const d = e.data, pp = pend.get(d.id);
+        if (!pp) return;
+        pend.delete(d.id);
+        pp.t.res(d.out ? new Uint8Array(d.out) : null);
+        pool.idle.push(w); pump();
+      };
+      w.onerror = dieAll;
+      pool.ws.push(w); pool.idle.push(w);
+    }
+    zpool = pool;
+    return pool;
+  } catch (e){ return null; }
+}
+function closeZPool(){
+  if (!zpool) return;
+  try { zpool.ws.forEach(w => w.terminate()); URL.revokeObjectURL(zpool.url); } catch (e){}
+  zpool = null;
+}
+// (*level 6: zopfli untouched files too*)
 async function recompressQueue(queue, stats){
   const changed = new Map();
-  for (const e of queue){
-    await new Promise(r => setTimeout(r, 0));
+  const pool = useZopfli ? getZPool() : null;
+  const done = () => { stats.processed++; if (stats.onFile) stats.onFile(); };
+  const one = async e => {
     try {
       const raw = decompressEntry(e);
-      const b = bestDeflate(raw, !useZopfli);
-      if (b.data.length < e.compSize){
-        changed.set(e.name, { name: e.name, method: b.method, data: b.data, crc: e.crc, uncompSize: e.uncompSize });
-        stats.recDone++; stats.recSaved += e.compSize - cand.data.length;
+      let z = null;
+      if (pool && raw.length > 0 && raw.length <= 3000000){
+        z = await pool.run(raw.slice().buffer, raw.length < 65536 ? 15 : raw.length < 524288 ? 8 : 3);
+        if (!z && pool.dead){ const b = bestDeflate(raw, !useZopfli); z = b.method === 8 ? b.data : null; }
+      } else if (!pool){
+        const b = bestDeflate(raw, !useZopfli); z = b.method === 8 ? b.data : null;
+        await new Promise(r => setTimeout(r, 0));
+      }
+      if (z && z.length < e.compSize && z.length < raw.length){
+        changed.set(e.name, { name: e.name, method: 8, data: z, crc: e.crc, uncompSize: e.uncompSize });
+        stats.recDone++; stats.recSaved += e.compSize - z.length;
       } else stats.kept++;
     } catch (err){ stats.kept++; }
-    finally {
-      stats.processed++;
-      if (stats.onFile) stats.onFile();
-    }
-    delete e._decoded;
-  }
+    finally { delete e._decoded; done(); }
+  };
+  const sorted = queue.slice().sort((a, b) => b.uncompSize - a.uncompSize);
+  if (pool) await Promise.all(sorted.map(one));
+  else for (const e of sorted) await one(e);
   return changed;
 }
 async function generateMinifiedMcaddon(onProgress){
@@ -2356,7 +2530,7 @@ async function generateMinifiedMcaddon(onProgress){
   const plan = minifyPlan(level);
   const files = state.behEntries.filter(e => !e.name.endsWith("/"));
   useZopfli = false;
-  if (level >= 9){
+  if (level >= 6){
     logLine2("Loading Zopfli...", "busy");
     useZopfli = await ensureZopfli();
     if (!useZopfli) logLine2("Zopfli unavailable, using standard level 9", "err");
@@ -2372,20 +2546,21 @@ async function generateMinifiedMcaddon(onProgress){
   const report = f => { if (onProgress) onProgress(f, stats.processed, total, (performance.now() - t0) / 1000); };
   stats.onFile = () => report(0.04 + 0.88 * (stats.processed / Math.max(1, total)));
   report(0.02);
-  logLine2("Level " + level + "/9: " + total + " files, biggest first.", "busy");
+  logLine2("Level " + level + "/6: " + total + " files, biggest first.", "busy");
   logLine2("Beh pack: " + plural(plan.queue.length, "file"), "busy");
   const behChanged = await minifyQueue(plan.queue, Terser, stats);
   let resChanged = new Map();
-  if (level >= 7){
+  if (level >= 4){
     logLine2("Res pack: " + plural(plan.resQueue.length, "file"), "busy");
     resChanged = await minifyQueue(plan.resQueue, Terser, stats);
   }
-  if (level >= 9){
+  if (level >= 6){
     logLine2((useZopfli ? "Zopfli on " : "Deflate 9 on ") + plural(plan.recQueue.length + plan.resRecQueue.length, "untouched file") + "...", "busy");
     const a = await recompressQueue(plan.recQueue, stats);
     for (const [k, v] of a) behChanged.set(k, v);
     const b = await recompressQueue(plan.resRecQueue, stats);
     for (const [k, v] of b) resChanged.set(k, v);
+    closeZPool();
     logLine2("Recompressed " + stats.recDone + " more files, saved " + fmtSize(stats.recSaved) + ".", "ok");
   }
   report(0.93);
@@ -2435,7 +2610,7 @@ async function generateMinifiedMcaddon(onProgress){
   for (const f of stats.failed) logLine2("Left unminified: " + f, "err");
   logLine2("Ready: " + filename, "ok");
   report(1);
-  return { bytes: out, filename, summary: "Beh " + fmtSize(origBeh) + " to " + fmtSize(behBytes.length) + (level >= 7 ? ", Res " + fmtSize(origRes) + " to " + fmtSize(resBytes.length) : "") + ", total " + fmtSize(out.length) + "." };
+  return { bytes: out, filename, summary: "Beh " + fmtSize(origBeh) + " to " + fmtSize(behBytes.length) + (level >= 4 ? ", Res " + fmtSize(origRes) + " to " + fmtSize(resBytes.length) : "") + ", total " + fmtSize(out.length) + "." };
 }
 let logTarget = "#build-status";
 function logLine2(msg, kind){
@@ -2635,13 +2810,15 @@ function wire(){
   });
 
   $("#btn-refresh").addEventListener("click", () => checkGithub().catch(()=>{}));
-  $("#btn-load").addEventListener("click", async () => {
+  async function runLoadLatest(){
     const b = $("#btn-load"), lbl = $("#btn-load-label");
     if (b.classList.contains("loading")) return;
     b.classList.add("loading"); lbl.textContent = "Loading...";
     try { await loadGithubPacks(); }
+    catch (e){ logLine((e && e.message) || "Could not load packs.", "err"); }
     finally { b.classList.remove("loading"); lbl.textContent = "Load Latest Packs"; }
-  });
+  }
+  $("#btn-load").addEventListener("click", runLoadLatest);
   $("#btn-load-custom").addEventListener("click", loadCustomPacks);
   $("#btn-hero-customize").addEventListener("click", () => goNav("features"));
   $("#btn-hero-view").addEventListener("click", () => goNav("toggles"));
@@ -2713,7 +2890,7 @@ function wire(){
       playSound("error");
     } finally {
       logTarget = "#build-status";
-      useZopfli = false;
+      useZopfli = false; closeZPool();
       b.disabled = false; lbl.textContent = orig;
     }
   });
@@ -2725,6 +2902,77 @@ function wire(){
   });
   initMinPage();
   updateDebug();
+  resetStatus();
+  initWatch();
+  runLoadLatest();
+}
+
+const W_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4.5 19 12 7 19.5"/></svg>';
+const W_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1"/></svg>';
+function initWatch(){
+  const panel = $("#watch-panel"), v = $("#watch-video"), seek = $("#w-seek"), pb = $("#w-play");
+  let n = 1, count = 0, started = false, wasPlaying = false, tok = 0;
+  const src = i => encodeURI("MP4s/CB(" + i + ").mp4");
+  const fmt = t => { t = isFinite(t) ? Math.floor(t) : 0; return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+  const label = () => { $("#w-count").textContent = count ? n + "/" + count : String(n); };
+  const icon = () => { const p = !v.paused; pb.innerHTML = p ? W_PAUSE : W_PLAY; pb.setAttribute("aria-label", p ? "Pause" : "Play"); };
+  const prog = () => {
+    const d = v.duration, f = d > 0 ? v.currentTime / d : 0;
+    seek.value = String(Math.round(f * 1000)); seek.style.setProperty("--p", (f * 100) + "%");
+    $("#w-cur").textContent = fmt(v.currentTime); $("#w-dur").textContent = fmt(d);
+  };
+  function go(i, play){
+    const my = ++tok; n = i; label();
+    $("#watch-empty").hidden = true; v.hidden = false;
+    const onErr = () => {
+      v.removeEventListener("error", onErr);
+      if (my !== tok) return;
+      if (i > 1){ count = i - 1; go(1, play); }
+      else { v.hidden = true; $("#watch-empty").hidden = false; }
+    };
+    v.addEventListener("error", onErr);
+    v.addEventListener("loadedmetadata", () => v.removeEventListener("error", onErr), { once: true });
+    v.src = src(i);
+    prog();
+    if (play) v.play().catch(() => {});
+  }
+  const probe = i => new Promise(res => {
+    const t = document.createElement("video"); t.preload = "metadata";
+    const done = ok => { t.onloadedmetadata = t.onerror = null; t.removeAttribute("src"); t.load(); res(ok); };
+    t.onloadedmetadata = () => done(true); t.onerror = () => done(false);
+    setTimeout(() => done(false), 6000);
+    t.src = src(i);
+  });
+  async function discover(){
+    if (count) return count;
+    let i = 1;
+    while (i < 100 && await probe(i + 1)) i++;
+    count = i; label(); return count;
+  }
+  async function next(){
+    const play = !v.paused || !started;
+    if (count && n >= count) return go(1, true);
+    go(n + 1, true);
+  }
+  async function prev(){
+    if (n > 1) return go(n - 1, true);
+    await discover(); go(count || 1, true);
+  }
+  panel.addEventListener("toggle", () => {
+    if (panel.open){
+      if (!started){ started = true; go(1, true); discover(); }
+      else if (wasPlaying) v.play().catch(() => {});
+    } else { wasPlaying = !v.paused; v.pause(); }
+  });
+  $("#w-next").addEventListener("click", next);
+  $("#w-prev").addEventListener("click", prev);
+  pb.addEventListener("click", () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+  v.addEventListener("play", icon); v.addEventListener("pause", icon);
+  v.addEventListener("ended", next);
+  v.addEventListener("timeupdate", prog); v.addEventListener("loadedmetadata", prog); v.addEventListener("durationchange", prog);
+  seek.addEventListener("input", () => { if (v.duration > 0) v.currentTime = v.duration * seek.value / 1000; prog(); });
+  v.addEventListener("click", () => pb.click());
+  icon(); prog(); label();
 }
 
 document.addEventListener("DOMContentLoaded", wire);
